@@ -1,4 +1,4 @@
-/dotnet/**/bin/
-/dotnet/**/obj/
+/**/bin/
+/**/obj/
 # Dockerfile が npm の配布物から置く
-/dotnet/src/Doany/wwwroot/assets/blades*.css
+/src/Doany/wwwroot/assets/blades*.css

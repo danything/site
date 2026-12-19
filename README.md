@@ -14,7 +14,7 @@
 
 ## 構成
 
-ソースは `dotnet/src/Doany/`。
+ソースは `src/Doany/`。
 
 |                              |                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@
 | `Corp/Contact.cs`            | 問い合わせ (`Twenty.cs`・`ContactMarkdown.cs`)                                                                                        |
 | `wwwroot/static/`            | そのままの URL で返すファイル (favicon・OG 画像)                                                                                       |
 | `wwwroot/assets/`            | CSS・JS・画像。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ。Blades の CSS は Dockerfile が npm の配布物から置く (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
-| `dotnet/tests/Doany.Tests/`  | テスト (MSTest)                                                                                                                       |
+| `tests/Doany.Tests/`         | テスト (MSTest)                                                                                                                       |
 | `deploy/`                    | k8s のマニフェスト。Argo CD が同期する (`deploy/argocd.yaml`)                                                                         |
 
 ## サーバー
@@ -79,7 +79,7 @@ docker build -t site .
 docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... site
 ```
 
-http://localhost:8080 。整形は `dotnet format dotnet/Doany.slnx` (CI は `--verify-no-changes` で確かめる)。
+http://localhost:8080 。整形は `dotnet format Doany.slnx` (CI は `--verify-no-changes` で確かめる)。
 
 ## デプロイ
 
