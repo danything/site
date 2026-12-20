@@ -154,7 +154,7 @@ As for styling, I matched what I could with variables, but small overrides kept 
 
 ### On yosegaki
 
-At that point I figured it would be faster to write my own, and that's how [yosegaki](https://github.com/DAnything/yosegaki) came about. It's SvelteKit + Bun + SQLite, my usual stack as described in [another post](/en/posts/svelte-bun-sqlite/).
+At that point I figured it would be faster to write my own, and that's how [yosegaki](https://github.com/DAnything/yosegaki) came about. It's SvelteKit + Bun + SQLite, my usual stack as described in [another post](/en/blog/svelte-bun-sqlite/).
 
 ::github{repo="DAnything/yosegaki"}
 

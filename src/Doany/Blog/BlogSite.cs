@@ -200,7 +200,7 @@ public sealed class BlogSite
                 return true;
             }
         }
-        return await Old(http, oldHost: false, path, query, lang);
+        return await Old(http, oldHost: false, req.Path.ToUriComponent(), query, lang);
     }
 
     /// <summary>b.doany.io のリクエスト。転送・410・robots.txt・旧 URL のサイトマップだけを返し、ほかは 404</summary>
@@ -220,7 +220,7 @@ public sealed class BlogSite
             return;
         }
         var query = req.QueryString.Value is { Length: > 1 } q ? q : "";
-        if (await Old(http, oldHost: true, path, query, Langs.FromPath(path))) return;
+        if (await Old(http, oldHost: true, req.Path.ToUriComponent(), query, Langs.FromPath(path))) return;
         http.Response.StatusCode = 404;
         await corp.NotFound(http, Langs.FromPath(path), gone: false);
     }
@@ -296,6 +296,7 @@ public sealed class BlogSite
             }
             w.WriteEndObject();
         }
-        return Encoding.UTF8.GetString(buffer.ToArray());
+        // </script> で head が切れないように < だけ逃がす
+        return Encoding.UTF8.GetString(buffer.ToArray()).Replace("<", "\\u003c", StringComparison.Ordinal);
     }
 }

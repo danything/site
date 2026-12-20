@@ -51,6 +51,7 @@ public sealed partial class AppTests
     [DataRow("/en/posts/renewal/?utm=x", "https://doany.io/en/blog/renewal/?utm=x&from=b")]
     [DataRow("/tags/Astro", "https://doany.io/blog/archive/?tag=Astro&from=b")]
     [DataRow("/og/en/renewal.png", "https://doany.io/blog/og/en/renewal.png?from=b")]
+    [DataRow("/tags/%E8%BB%8A", "https://doany.io/blog/archive/?tag=%E8%BB%8A&from=b")]
     [DataRow("/blog/renewal/", "https://doany.io/blog/renewal/?from=b")]
     [DataRow("/static/images/og.png", "https://doany.io/static/images/og.png?from=b")]
     public async Task 旧ブログの転送先(string path, string location)

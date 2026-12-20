@@ -477,6 +477,13 @@
   & .code-copy:focus-visible {
     opacity: 1;
   }
+
+  /* hover の無い端末 (タッチ) では常に見せる */
+  @media (hover: none) {
+    & .code-copy {
+      opacity: 1;
+    }
+  }
 }
 
 .code-fold {
