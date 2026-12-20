@@ -1,12 +1,10 @@
 # ブログのコメントの DB (SQLite。src/Doany/Comments/)。VolSync が R2 に取り、作るときに埋める (volsync.yaml)。
-# 消すと中身ごと消えるので、Argo CD の prune と Application の削除では消さない (消すときは手で)
+# git から消すと中身ごと消える (守る仕掛けは付けない。danything/gitops の docs/decisions.md「PVC を守る仕掛けをやめた」)。後ろ盾は VolSync のバックアップ
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: comments
   namespace: corp
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   # 新しく作るときは VolSync が R2 から中身を埋める (volsync.yaml の comments-dst)。今ある PVC には効かない
   dataSourceRef: {apiGroup: volsync.backube, kind: ReplicationDestination, name: comments-dst}

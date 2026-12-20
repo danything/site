@@ -18,8 +18,7 @@ spec:
 ---
 # 戻す側 (populator)。PVC comments の dataSourceRef がこれを指すので、PVC を新しく作ると、ここが最後に戻した中身で埋めてから渡す。
 # 今ある PVC には効かない。作られたときと trigger.manual を変えたときに 1 回だけ戻す。
-# 最初は前のコメントサーバー yosegaki のリポジトリ (`<bucket>/volsync/blog/yosegaki-db`。Secret volsync-comments-import) から取り込む。
-# こちらのリポジトリに 1 回取れたら、repository を volsync-comments に替えて volsync-comments-import を消す
+# 最初の中身は前のコメントサーバー yosegaki の最後のバックアップ (2026-12-20) から取り込んだ。今は ReplicationSource と同じリポジトリから戻す
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationDestination
 metadata:
@@ -29,7 +28,7 @@ spec:
   trigger:
     manual: import-yosegaki-2026-12-20
   restic:
-    repository: volsync-comments-import
+    repository: volsync-comments
     copyMethod: Snapshot
     capacity: 1Gi
     accessModes: [ReadWriteOnce]
