@@ -202,7 +202,7 @@ public sealed class BlogSite
                 await corp.NotFound(http, lang, gone: true);
                 return true;
             }
-            if (!path.EndsWith('/') && current.Pages.ContainsKey(path + "/"))
+            if (!path.EndsWith('/') && (current.Pages.ContainsKey(path + "/") || basePath == "/blog/search"))
             {
                 Redirect(http, req.Path.ToUriComponent() + "/" + query);
                 return true;
@@ -230,7 +230,7 @@ public sealed class BlogSite
         var query = req.QueryString.Value is { Length: > 1 } q ? q : "";
         if (await Old(http, oldHost: true, req.Path.ToUriComponent(), query, Langs.FromPath(path))) return;
         http.Response.StatusCode = 404;
-        await corp.NotFound(http, Langs.FromPath(path), gone: false);
+        await corp.NotFound(http, Langs.FromPath(path), gone: false, oldHost: true);
     }
 
     async Task<bool> Old(HttpContext http, bool oldHost, string path, string query, Lang lang)
@@ -239,7 +239,7 @@ public sealed class BlogSite
         if (r.Gone)
         {
             http.Response.StatusCode = 410;
-            await corp.NotFound(http, lang, gone: true);
+            await corp.NotFound(http, lang, gone: true, oldHost);
         }
         else Redirect(http, r.Location!);
         return true;

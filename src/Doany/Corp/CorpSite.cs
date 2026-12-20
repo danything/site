@@ -36,7 +36,7 @@ public sealed class CorpSite
     readonly Contact contact;
     readonly string turnstileSiteKey;
     readonly Dictionary<string, Served> files = new(StringComparer.Ordinal);
-    readonly Dictionary<(Lang, bool), Served> missing = [];
+    readonly Dictionary<(Lang, bool, bool), Served> missing = [];
 
     CorpSite(Assets assets, Contact contact, string turnstileSiteKey)
     {
@@ -57,7 +57,12 @@ public sealed class CorpSite
             }
         foreach (var lang in Langs.All)
             foreach (var gone in new[] { false, true })
-                site.missing[(lang, gone)] = Served.Html(await Render(Doany.Pages.NotFound.Create(new(new CorpPage(lang, Langs.LocaleUrl("/404/", lang), assets), gone))), "no-store");
+            {
+                var html = await Render(Doany.Pages.NotFound.Create(new(new CorpPage(lang, Langs.LocaleUrl("/404/", lang), assets), gone)));
+                site.missing[(lang, gone, false)] = Served.Html(html, "no-store");
+                // 旧ブログのホスト (b.doany.io) で返す版。CSS・JS・リンクは doany.io のものを読む
+                site.missing[(lang, gone, true)] = Served.Html(html.Replace("<head>", $"<head><base href=\"{Site.Origin}/\">", StringComparison.Ordinal), "no-store");
+            }
         site.files["/robots.txt"] = new(Encoding.UTF8.GetBytes($"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {Site.Origin}/sitemap-index.xml"), "text/plain; charset=utf-8", Cache.Revalidate);
         site.files["/sitemap-index.xml"] = new(Encoding.UTF8.GetBytes(Sitemap.Index(Site.Origin)), "application/xml", Cache.Revalidate);
         site.files["/sitemap-0.xml"] = new(Encoding.UTF8.GetBytes(Sitemap.Urls(Site.Origin, PagePaths.Where(p => p != "/contact/thanks/").Select(p => new SitemapEntry(p, Langs.All)).Concat(sitemap ?? []))), "application/xml", Cache.Revalidate);
@@ -164,7 +169,8 @@ public sealed class CorpSite
     }
 
     /// <summary>見つからない (404)・消した (410) のページ。状態のコードは呼ぶ側が置く。起動時に描いておいたものを返す</summary>
-    public Task NotFound(HttpContext http, Lang lang, bool gone) => missing[(lang, gone)].Write(http);
+    /// <param name="oldHost">b.doany.io で返すか (相対の URL を doany.io に向ける)</param>
+    public Task NotFound(HttpContext http, Lang lang, bool gone, bool oldHost = false) => missing[(lang, gone, oldHost)].Write(http);
 
     static void Redirect(HttpResponse res, string location)
     {

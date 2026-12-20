@@ -70,6 +70,7 @@ public sealed partial class AppTests
     [DataRow("/about/", "https://doany.io/blog/about/")]
     [DataRow("/blog/renewal", "/blog/renewal/")]
     [DataRow("/2/", "https://doany.io/blog/")]
+    [DataRow("/blog/search", "/blog/search/")]
     public async Task 旧パスはdoanyioでも1回で着く(string path, string location)
     {
         using var http = await Start();
@@ -101,6 +102,11 @@ public sealed partial class AppTests
         Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
         using var old = await GetOld(http, "/nope/");
         Assert.AreEqual(HttpStatusCode.NotFound, old.StatusCode);
+        Assert.Contains("<base href=\"https://doany.io/\">", await Text(old));
+        Assert.DoesNotContain("<base", await Text(missing));
+        using var oldGone = await GetOld(http, "/posts/wpdevenv/");
+        Assert.AreEqual(HttpStatusCode.Gone, oldGone.StatusCode);
+        Assert.Contains("<base href=\"https://doany.io/\">", await Text(oldGone));
     }
 
     [TestMethod]
