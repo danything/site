@@ -1,10 +1,10 @@
 @inherits RazorSlice<BlogNavModel>
-@* ブログのページの頭: 記事・アーカイブ・プロフィールの切り替えと、検索の欄 (JS なしで /blog/search/?q= へ送る) *@
+@* ブログのページの頭: 記事・アーカイブの切り替えとプロフィール (/profile/) へのリンクと、検索の欄 (JS なしで /blog/search/?q= へ送る) *@
 @{
 	var p = Model.Page;
 	var t = Model.T;
 	var here = p.BasePath;
-	(string Path, string Label)[] links = [("/blog/", t.Posts), ("/blog/archive/", t.Archive), ("/blog/about/", t.About)];
+	(string Path, string Label)[] links = [("/blog/", t.Posts), ("/blog/archive/", t.Archive), (Site.Profile, t.About)];
 }
 <nav class="blog-nav" aria-label="@t.Name">
 <ul>

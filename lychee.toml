@@ -1,4 +1,4 @@
-# 記事 (blog/posts/*.md・blog/about.md) の外部リンクの死活確認の設定。
+# 記事 (blog/posts/*.md) の外部リンクの死活確認の設定。
 # .github/workflows/links.yml から使う。手元では `lychee --config lychee.toml 'blog/posts/*.md'` で同じことができる。
 
 # --- 何を調べるか ---

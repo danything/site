@@ -25,6 +25,8 @@ public static class Site
     public const string Email = "info@doany.io";
     /// <summary>ブログのトップ (言語の部分を除いたパス)</summary>
     public const string Blog = "/blog/";
+    /// <summary>代表のプロフィール (言語の部分を除いたパス)。ブログの書き手の紹介も兼ねる</summary>
+    public const string Profile = "/profile/";
     public const string OgImage = "/static/images/og.png";
     /// <summary>古物商許可 (表記はこのまま出す)</summary>
     public const string KobutsuNumber = "第481012400049号";
@@ -99,7 +101,7 @@ public static class Site
         ]),
     ];
 
-    /// <summary>代表の経歴 (/company/#profile)。始まった順</summary>
+    /// <summary>代表の経歴 (/profile/)。始まった順</summary>
     public static readonly Career[] Career =
     [
         new("kosen", "2016", "2018"),
@@ -109,7 +111,7 @@ public static class Site
         new("payment", "2020-01", "2023-05"),
         new("toyo", "2020", "2023"),
         new("prm", "2023-06", "2025-04"),
-        new("autoParts", "2024-09"),
+        new("autoParts", "2024-09", "2026-11"),
         new("transport", "2025-04", "2026-05"),
     ];
 

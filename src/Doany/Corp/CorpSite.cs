@@ -31,7 +31,7 @@ public sealed partial class CorpSite
     };
 
     /// <summary>言語ごとのページ (言語の部分を除いたパス)。/contact/thanks/ は検索に出さないのでサイトマップに入れない</summary>
-    static readonly string[] PagePaths = ["/", "/works/", "/company/", "/privacy/", "/contact/", "/contact/thanks/"];
+    static readonly string[] PagePaths = ["/", "/works/", "/company/", "/profile/", "/privacy/", "/contact/", "/contact/thanks/"];
 
     readonly Assets assets;
     readonly Contact contact;
@@ -74,6 +74,7 @@ public sealed partial class CorpSite
         "/" => Home.Create(page),
         "/works/" => Works.Create(page),
         "/company/" => Company.Create(page),
+        "/profile/" => Profile.Create(page),
         "/privacy/" => Privacy.Create(page),
         "/contact/" => ContactPage.Create(new(page, turnstileSiteKey)),
         _ => Thanks.Create(page),

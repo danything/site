@@ -26,11 +26,8 @@ public sealed record Post(string Slug, Lang Lang, string Title, DateOnly Publish
     public string Guid => $"https://b.doany.io{Langs.LocaleUrl($"/posts/{Slug}/", Lang)}";
 }
 
-/// <summary>プロフィール (about.md・about-en.md)</summary>
-public sealed record About(Lang Lang, Rendered Body);
-
 /// <summary>
-/// リポジトリ直下の blog/ (posts/・posts-en/・about.md・about-en.md) を起動時に全部読む。
+/// リポジトリ直下の blog/ (posts/・posts-en/) を起動時に全部読む。
 /// 名前は日本語版と英訳で同じ。使えない slug・知らない言語のコード・読めない頭は起動時に落とす
 /// </summary>
 public sealed class Posts
@@ -39,7 +36,6 @@ public sealed class Posts
     public static readonly HashSet<string> Reserved = new(StringComparer.Ordinal) { "archive", "search", "about", "og", "rss.xml", "page" };
 
     public IReadOnlyList<Post> All { get; }
-    public IReadOnlyDictionary<Lang, About> Abouts { get; }
 
     public Posts(string root, Markdown markdown)
     {
@@ -60,11 +56,6 @@ public sealed class Posts
             if (!hashes.ContainsKey(en.Slug)) throw new InvalidDataException($"原文の無い英訳: {en.Slug}");
         All = all.Select(p => p.Lang == Lang.Ja ? p with { SourceHash = hashes[p.Slug] } : p)
             .OrderByDescending(p => p.Published).ThenBy(p => p.Slug, StringComparer.Ordinal).ToList();
-        Abouts = new Dictionary<Lang, About>
-        {
-            [Lang.Ja] = new(Lang.Ja, markdown.Render(Frontmatter.Split(File.ReadAllText(Path.Combine(root, "about.md"))).Body, Lang.Ja)),
-            [Lang.En] = new(Lang.En, markdown.Render(Frontmatter.Split(File.ReadAllText(Path.Combine(root, "about-en.md"))).Body, Lang.En)),
-        };
     }
 
     /// <summary>載せる記事 (下書きを除く。新しい順)</summary>

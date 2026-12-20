@@ -18,7 +18,7 @@ public sealed partial class Text
     public required Dictionary<string, NameBody> Works { get; init; }
     public required Dictionary<string, NameBody> Oss { get; init; }
     public required CompanyText Company { get; init; }
-    /// <summary>代表のプロフィール (/company/#profile)。並びと年月は Site.cs の Career・Licenses</summary>
+    /// <summary>代表のプロフィール (/profile/)。並びと年月は Site.cs の Career・Licenses</summary>
     public required ProfileText Profile { get; init; }
     public required ContactText Contact { get; init; }
     public required ThanksText Thanks { get; init; }
@@ -179,7 +179,17 @@ public sealed class CompanyText
 public sealed class ProfileText
 {
     public required string Title { get; init; }
-    public required string Lead { get; init; }
+    public required string Description { get; init; }
+    /// <summary>名前の下の段落</summary>
+    public required string[] Intro { get; init; }
+    /// <summary>ブログへの段落。{link} にブログへのリンク (BlogLink) を入れる</summary>
+    public required string Blog { get; init; }
+    public required string BlogLink { get; init; }
+    /// <summary>SNS の並びの名前 (読み上げ用)</summary>
+    public required string Links { get; init; }
+    /// <summary>事業者情報 (/company/#profile) の節の題と、{link} にプロフィールへのリンク (Title) を入れる 1 行</summary>
+    public required string CompanyTitle { get; init; }
+    public required string CompanySummary { get; init; }
     public required string CareerTitle { get; init; }
     public required string Present { get; init; }
     public required Dictionary<string, TitleBody> Career { get; init; }

@@ -18,7 +18,7 @@
 
 |                              |                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `Pages/Corp/`                | ページ (`Home`・`Works`・`Company`・`Privacy`・`ContactPage`・`Thanks`) と枠 (`Layout`)・部品。起動時に言語ごとに一度だけ描いて持つ |
+| `Pages/Corp/`                | ページ (`Home`・`Works`・`Company`・`Profile`・`Privacy`・`ContactPage`・`Thanks`) と枠 (`Layout`)・部品。起動時に言語ごとに一度だけ描いて持つ |
 | `Corp/Text.*.cs`             | 文言 (`Text.Ja.cs`・`Text.En.cs`)。英語版は日本語版と同じ形にする                                                                    |
 | `Corp/Site.cs`               | 事業者の情報とリンク (サービス・実績・OSS・SNS)                                                                                       |
 | `Corp/CorpSite.cs`           | 道 (配信・転送・言語の振り分け・サイトマップ・robots.txt)                                                                             |
@@ -27,7 +27,7 @@
 | `wwwroot/static/`            | そのままの URL で返すファイル (favicon・OG 画像)                                                                                       |
 | `wwwroot/assets/`            | 画像と、Dockerfile が置く CSS・JS (`web/` を bun build で圧縮したものと、npm の配布物から取って圧縮した Blades の CSS)。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ (ハッシュはアプリが起動時に付ける) (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
 | `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`・`blog.css`) と TypeScript (`site.ts`・`blog.ts`)、ブログの OG 画像 (`og.ts`、Docker のビルドで描く) と記事の画像の幅違い (`images.ts`、作ってコミットする)、ブログの CI のスクリプト (`ci/`: 翻訳の状態・ニュースレター・Zenn) と a11y の検査 (`a11y/`・`playwright.config.ts`)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
-| `blog/`                      | ブログの記事 (`posts/`・英訳は `posts-en/`) と書き手の紹介 (`about*.md`)。画像は `src/Doany/wwwroot/static/images/blog/` |
+| `blog/`                      | ブログの記事 (`posts/`・英訳は `posts-en/`)。書き手の紹介は代表のプロフィール (`/profile/`、`Pages/Corp/Profile.cshtml`)。画像は `src/Doany/wwwroot/static/images/blog/` |
 | `tests/Doany.Tests/`         | テスト (MSTest)                                                                                                                       |
 | `deploy/`                    | k8s のマニフェスト。Argo CD が同期する (`deploy/argocd.yaml`)                                                                         |
 
