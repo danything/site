@@ -27,8 +27,9 @@ jobs:
           cache-from: type=gha
       - name: アプリを起動する
         run: |
-          # GitHub カードの数字・コメント数を取りに行かせない (中身を毎回同じにする)
-          docker run -d --name site -p 127.0.0.1:8080:8080 --add-host api.github.com:127.0.0.1 --add-host yk.doany.io:127.0.0.1 site:ci
+          # GitHub カードの数字を取りに行かせない (中身を毎回同じにする)。コメント欄も調べるので、空の DB を書ける tmpfs に置く
+          docker run -d --name site -p 127.0.0.1:8080:8080 --add-host api.github.com:127.0.0.1 \
+            --tmpfs /data:uid=65532,gid=65532 -e COMMENTS_DB=/data/yosegaki.db site:ci
           for _ in $(seq 60); do curl -fs -o /dev/null http://127.0.0.1:8080/healthz && exit 0; sleep 1; done
           docker logs site
           exit 1

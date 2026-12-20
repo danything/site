@@ -14,9 +14,9 @@ public sealed record ListModel(CorpPage Page, BlogText T, IReadOnlyList<Card> Ca
 public sealed record ArchiveModel(CorpPage Page, BlogText T, IReadOnlyList<Card> Cards, IReadOnlyList<(string Name, int Count)> Tags,
     IReadOnlyList<(string Name, int Count)> Categories, (string Kind, string Value)? Filter);
 
-/// <summary>記事。Html は GitHub カードを差し込んだ本文。Preview は下書きを鍵で見ているとき</summary>
+/// <summary>記事。Html は GitHub カードを差し込んだ本文。Preview は下書きを鍵で見ているとき。Comments はコメント欄 (下書きとコメントを止めているときは null)</summary>
 public sealed record PostModel(CorpPage Page, BlogText T, Post Post, string Html, IReadOnlyList<Post> Related, Post? Newer, Post? Older,
-    bool Outdated, bool HasOther, string OgImage, bool Preview);
+    bool Outdated, bool HasOther, string OgImage, bool Preview, Doany.Comments.CommentsModel? Comments);
 
 /// <summary>検索 (/blog/search/?q=)。Hits は q が無ければ null</summary>
 public sealed record SearchModel(CorpPage Page, BlogText T, string Query, IReadOnlyList<Hit>? Hits);

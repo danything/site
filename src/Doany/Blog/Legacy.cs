@@ -15,6 +15,15 @@ public sealed record LegacyResult(string? Location)
 public static partial class Legacy
 {
     public const string OldHost = "b.doany.io";
+    /// <summary>旧コメントサーバー (yosegaki)。コメントは記事の中に移ったので、どのパスもブログのトップへ送る</summary>
+    public const string OldCommentsHost = "yk.doany.io";
+
+    public static void HandleOldComments(HttpContext http)
+    {
+        http.Response.StatusCode = 301;
+        http.Response.Headers.Location = Corp.Site.Origin + Corp.Site.Blog;
+        http.Response.Headers.CacheControl = "public, max-age=3600";
+    }
 
     /// <summary>意図して消した記事。旧 URL でも新 URL でも 410</summary>
     public static readonly HashSet<string> Gone = new(StringComparer.Ordinal)

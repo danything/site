@@ -41,7 +41,6 @@ public sealed record BlogText
     public required string CopyCode { get; init; }
     public required string Close { get; init; }
     public required string Draft { get; init; }
-    public required string CommentsTitle { get; init; }
 
     public static BlogText Of(Lang lang) => lang == Lang.En ? En : Ja;
 
@@ -85,7 +84,6 @@ public sealed record BlogText
         CopyCode = "コードをコピー",
         Close = "閉じる",
         Draft = "下書き (公開していません)",
-        CommentsTitle = "コメント",
     };
 
     static readonly BlogText En = Ja with
@@ -128,6 +126,5 @@ public sealed record BlogText
         CopyCode = "Copy code",
         Close = "Close",
         Draft = "Draft (not published)",
-        CommentsTitle = "Comments",
     };
 }

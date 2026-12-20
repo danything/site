@@ -2,11 +2,11 @@
 @implements IUsesLayout<Layout, LayoutModel>
 @*
 	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → ライセンス → シェア・応援・
-	(日本語だけ) 更新のお知らせ → 書き手 → 関連記事 → 前後の記事 → コメント。目次・コピー・拡大表示・コメントの読み込みは blog.js
+	(日本語だけ) 更新のお知らせ → 書き手 → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。目次・コピー・拡大表示は blog.js
 *@
 @functions {
-	public LayoutModel LayoutModel => new(Model.Page, Model.Post.Title, Model.Post.Summary, NoIndex: Model.Preview, Css: ["blog.css", "blog-code.css"],
-		Head: new(Model.OgImage, "article", BlogSite.JsonLd(Model), Model.HasOther ? null : [Model.Post.Lang], Model.Page.L("/blog/rss.xml")), Scripts: ["blog.js"]);
+	public LayoutModel LayoutModel => new(Model.Page, Model.Post.Title, Model.Post.Summary, NoIndex: Model.Preview, Css: Model.Comments is null ? ["blog.css", "blog-code.css"] : ["blog.css", "blog-code.css", "comments.css"],
+		Head: new(Model.OgImage, "article", BlogSite.JsonLd(Model), Model.HasOther ? null : [Model.Post.Lang], Model.Page.L("/blog/rss.xml")), Scripts: Model.Comments is null ? ["blog.js"] : ["blog.js", "comments.js"]);
 }
 @{
 	var p = Model.Page;
@@ -152,9 +152,7 @@
 <p class="back-to-top"><a href="#top">@t.BackToTop</a></p>
 </footer>
 </article>
-@if (!Model.Preview)
+@if (Model.Comments is { } comments)
 {
-<section class="comments" id="comments" aria-labelledby="comments-title"><h2 id="comments-title">@t.CommentsTitle</h2>
-<div id="yosegaki" data-server="https://yk.doany.io" data-page="@post.ThreadKey" data-url="@url"></div>
-</section>
+@await RenderPartialAsync(BlogComments.Create(comments))
 }

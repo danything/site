@@ -37,8 +37,8 @@ jobs:
 
       - name: RSS を取る
         run: |
-          # GitHub カードの数字・コメント数を取りに行かせない (中身を毎回同じにする)
-          docker run -d --name site -p 127.0.0.1:8080:8080 --add-host api.github.com:127.0.0.1 --add-host yk.doany.io:127.0.0.1 site:ci
+          # GitHub カードの数字を取りに行かせない (中身を毎回同じにする)
+          docker run -d --name site -p 127.0.0.1:8080:8080 --add-host api.github.com:127.0.0.1 site:ci
           for _ in $(seq 60); do curl -fs -o /dev/null http://127.0.0.1:8080/healthz && break; sleep 1; done
           curl -fsS -o /tmp/rss.xml http://127.0.0.1:8080/blog/rss.xml || { docker logs site; exit 1; }
 

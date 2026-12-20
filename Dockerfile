@@ -22,7 +22,7 @@ RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
  && cat variables.css layout/document.css content/typography.css content/link.css content/button.css content/misc.css utilities.css > /web/blades.css \
  && cp forms/basics.css /web/blades-forms.css \
  && mkdir -p /out/licenses/blades && cp /tmp/package/LICENSE.md /out/licenses/blades/ \
- && cd /web && bun build --minify site.ts blog.ts site.css home.css contact.css blog.css blades.css blades-forms.css --outdir /out/assets
+ && cd /web && bun build --minify site.ts blog.ts comments.ts site.css home.css contact.css blog.css comments.css blades.css blades-forms.css --outdir /out/assets
 
 # ブログの記事ごとの OG 画像 (web/og.ts)。字は Google Fonts から取る。取れなければこの段が失敗する (欠けた結果をキャッシュに残さない)
 FROM ${BUN_IMAGE} AS og
@@ -74,6 +74,10 @@ ADD --chmod=644 --checksum=sha256:df1ead8112405db9f2abd4714c3cb90e4615246da5bb34
 ADD --chmod=644 --checksum=sha256:096ba61f14d930ab7728a53fe891150e4356d2614ad7c341eeedcfa36b99e3b4 https://raw.githubusercontent.com/danipen/TextMateSharp/ff31780aee5b9d6aa5597728c6aa2e157cc467bc/LICENSE.md /out/licenses/dotnet/textmatesharp/
 ADD --chmod=644 --checksum=sha256:b65577f60d9a79a72eb1875c9fda56064c722d1a1555b6444ee54c6efb4cee12 https://raw.githubusercontent.com/sebastienros/gregsex/4b9e60d840c4b966b61d68f7660dcf3bc719a419/LICENSE /out/licenses/dotnet/gregsex/
 ADD --chmod=644 --checksum=sha256:7423242b4ae72bccdf19a06cd3c20790df8519a164a08f37b31cb4a40034d827 https://raw.githubusercontent.com/xoofx/markdig/8b4ffd59be3c5d7e80b5c097ec384e7c583ceb0f/license.txt /out/licenses/dotnet/markdig/
+ADD --chmod=644 --checksum=sha256:35b9fc9bfb7a201a6e0b9e3ce71b639a830a2347d4aea55a2b1affbc487a1fb3 https://raw.githubusercontent.com/jstedfast/MailKit/5.1.1/LICENSE /out/licenses/dotnet/mailkit/
+ADD --chmod=644 --checksum=sha256:c613af70a219d1cafd732f2cefd4fca9f1462ac5696f8461108a7d643513f3bf https://raw.githubusercontent.com/jstedfast/MimeKit/5.1.1/LICENSE /out/licenses/dotnet/mimekit.core/
+ADD --chmod=644 --checksum=sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/v3.0.5/LICENSE.TXT /out/licenses/dotnet/sqlitepclraw/
+ADD --chmod=644 --checksum=sha256:5a1ab2f670f86dd2f8d42e40a8459cc278ca6d5225a7e2a5fa3ea0184396a6d9 https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/v3.0.5/NOTICE.TXT /out/licenses/dotnet/sqlitepclraw/
 
 # シェルもパッケージマネージャも無い chiseled。AOT の実行ファイルは .NET の実行環境が要らないので runtime-deps。
 # uid 65532 で動かし (k8s の runAsUser と同じ)、ファイルは root のもののまま (読むだけ)。k8s ではルートを読み取り専用にする

@@ -4,24 +4,8 @@
  * - URL のコピー (.copy-url): 押せるようにする (クリップボードがあるときだけ見せる)
  * - 目次 (.toc): 読んでいる節に aria-current を付ける
  * - 画像の拡大 (img[data-zoom]): <dialog> で開く。開閉は CSS (透明度)
- * - コメント (#yosegaki): 開かれてから yosegaki の embed.js を読む (裏の描画 = prerender の間は読まない)
  */
 /// <reference lib="dom" />
-
-declare global {
-  interface Document {
-    prerendering?: boolean;
-  }
-  interface Window {
-    Yosegaki?: { init(options: Record<string, unknown>): void };
-  }
-}
-
-const whenActivated = (fn: () => void) => {
-  if (document.prerendering)
-    document.addEventListener("prerenderingchange", fn, { once: true });
-  else fn();
-};
 
 const flash = (button: HTMLElement, text: string) => {
   const before = button.textContent;
@@ -131,33 +115,4 @@ if (zoomable.length > 0) {
   }
 }
 
-const comments = document.getElementById("yosegaki");
-if (comments?.dataset.server) {
-  const { server, page, url } = comments.dataset;
-  const fail = () => {
-    comments.dataset.failed = "";
-    comments.textContent = en
-      ? "Could not load the comments."
-      : "コメント欄を読み込めませんでした。";
-  };
-  whenActivated(() => {
-    const script = document.createElement("script");
-    script.src = `${server}/embed.js`;
-    script.dataset.auto = "false";
-    script.fetchPriority = "low";
-    script.onload = () =>
-      window.Yosegaki
-        ? window.Yosegaki.init({
-            target: comments,
-            server,
-            lang: en ? "en" : "ja",
-            page,
-            url,
-            title: document.title,
-          })
-        : fail();
-    script.onerror = fail;
-    document.head.append(script);
-  });
-}
 export {};

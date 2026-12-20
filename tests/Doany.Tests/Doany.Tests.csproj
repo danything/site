@@ -5,5 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Doany/Doany.csproj" />
+    <None Include="Comments/markdown-golden.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

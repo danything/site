@@ -684,29 +684,10 @@
   font-size: var(--doa-text-sm);
 }
 
-/* ---- コメント (yosegaki)。強調の色と線だけサイトに合わせる ---- */
+/* ---- コメント。中身は comments.css ---- */
 .comments {
   max-width: 48rem;
   margin-top: 3rem;
-}
-
-#yosegaki {
-  --ysg-accent: var(--doa-primary-text);
-  --ysg-accent-fg: light-dark(#fff, #0b0c0f);
-  --ysg-radius: var(--doa-radius-lg);
-  --ysg-line: var(--doa-line);
-  --ysg-surface: transparent;
-  color: var(--doa-fg);
-
-  /* 読み込むまでコメントの無いときの高さを空け、下が動かないようにする。読めなかったときは空けない */
-  &:empty:not([data-failed]) {
-    min-height: 22.5rem;
-  }
-
-  & .ysg-turnstile {
-    max-width: 100%;
-    overflow: hidden;
-  }
 }
 
 /* ---- 画像の拡大 (<dialog>)。開閉は透明度だけ ---- */

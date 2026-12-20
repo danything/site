@@ -46,40 +46,14 @@ public static class GitHubCards
 }
 
 /// <summary>
-/// 起動の後に外から取る値: コメントの数 (yosegaki、5 分ごと) と GitHub カードの数字 (1 時間ごと。認証なしは 1 時間 60 回まで)。
+/// 起動の後に外から取る値: GitHub カードの数字 (1 時間ごと。認証なしは 1 時間 60 回まで)。
 /// 取れなければ前の値のまま (無ければ出さない)。取り直しは値が変わったかを返す
 /// </summary>
-public sealed class Live(HttpClient http, string commentsOrigin, string? githubToken, ILogger logger)
+public sealed class Live(HttpClient http, string? githubToken, ILogger logger)
 {
     public ILogger Logger => logger;
 
-    public IReadOnlyDictionary<string, int> Comments { get; private set; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, Repo> Repos { get; private set; } = new Dictionary<string, Repo>();
-
-    /// <summary>コメントの数を取り直す。変わったら true</summary>
-    public async Task<bool> RefreshComments(IReadOnlyList<string> keys, CancellationToken ct)
-    {
-        try
-        {
-            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var chunk in keys.Chunk(100))
-            {
-                var url = $"{commentsOrigin}/api/v1/count?pages={string.Join(',', chunk.Select(Uri.EscapeDataString))}";
-                using var res = await http.GetAsync(url, ct);
-                res.EnsureSuccessStatusCode();
-                using var doc = JsonDocument.Parse(await res.Content.ReadAsStreamAsync(ct));
-                foreach (var p in doc.RootElement.EnumerateObject()) counts[p.Name] = p.Value.GetInt32();
-            }
-            if (counts.Count == Comments.Count && counts.All(c => Comments.TryGetValue(c.Key, out var v) && v == c.Value)) return false;
-            Comments = counts;
-            return true;
-        }
-        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException && !ct.IsCancellationRequested)
-        {
-            logger.LogWarning("コメントの数を取れなかった: {Message}", e.Message);
-            return false;
-        }
-    }
 
     /// <summary>GitHub のリポジトリの数字を取り直す。変わったら true</summary>
     public async Task<bool> RefreshRepos(IEnumerable<string> names, CancellationToken ct)
