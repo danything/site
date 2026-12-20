@@ -15,8 +15,8 @@ public sealed record CorpPage(Lang Lang, string Path, Assets Assets)
 
     public string Asset(string name) => Assets.Url(name);
 
-    /// <summary>名前の前に置くアイコン (40px)。無ければ何も出さない</summary>
-    public IHtmlContent Icon(Logo? logo) => logo is null ? HtmlString.Empty : new HtmlString(
+    /// <summary>名前の前に置くアイコン (40px)。無ければ何も出さない (keep なら行の始まりをそろえるため同じ幅を空ける)</summary>
+    public IHtmlContent Icon(Logo? logo, bool keep = false) => logo is null ? keep ? new HtmlString("<span class=\"row-icon\" aria-hidden=\"true\"></span>") : HtmlString.Empty : new HtmlString(
         $"<span class=\"row-icon{(logo.Plate ? " plate" : "")}\"><img src=\"{Asset("img/logos/" + logo.File)}\" alt=\"\" loading=\"lazy\" decoding=\"async\" width=\"40\" height=\"40\"></span>");
 }
 

@@ -346,7 +346,7 @@ section > h2 {
   }
 }
 
-/* 件の面 (Item.cshtml と同じ)。乗せると縁に主の色の光が差す (透明度だけを動かす) */
+/* 件の面 (Item.cshtml と同じ)。押せる件 (自社サービス) だけ、乗せたら面を一段変える */
 .tile {
   position: relative;
   display: flex;
@@ -358,32 +358,7 @@ section > h2 {
   background: var(--doa-item);
   box-shadow: var(--doa-item-shadow);
   list-style: none;
-}
-
-.tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    var(--pico-primary),
-    transparent 45%,
-    transparent 70%,
-    color-mix(in srgb, var(--pico-primary) 60%, transparent)
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--doa-duration-move) var(--doa-ease);
-}
-
-.tile:hover::before,
-.tile:focus-within::before {
-  opacity: 1;
+  transition: background-color var(--doa-duration) var(--doa-ease);
 }
 
 .tile h3 {
@@ -466,7 +441,7 @@ section > h2 {
   translate: 0 0.2rem;
 }
 
-/* 使ってきた技術。淡い地のカプセルに、控えた等幅の字 */
+/* 使ってきた技術。淡い地のカプセルに、控えた等幅の字 (状態ではないが、並べて見せるための例外) */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -503,7 +478,7 @@ section > h2 {
   content-visibility: auto;
 }
 
-/* 受託開発: 端末にデプロイのログが 1 行ずつ出て、終わると消えてまた出る。端末はテーマにかかわらず暗い */
+/* 受託開発: 端末にデプロイのログが 1 行ずつ出て、終わると消えてまた出る。端末はテーマにかかわらず暗い (見せるための見本なので、色と縁は決まりの例外) */
 .term {
   display: grid;
   gap: 0.15rem;
@@ -1080,8 +1055,7 @@ section > h2 {
   width: var(--dot);
   height: var(--dot);
   border-radius: 50%;
-  background: var(--doa-pop);
-  box-shadow: var(--doa-shadow-pop);
+  background: var(--doa-subtle);
   color: var(--doa-primary-text);
   font-family: var(--doa-font-mono);
   font-size: var(--doa-text-sm);

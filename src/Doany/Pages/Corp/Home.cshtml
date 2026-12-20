@@ -87,7 +87,7 @@
 <ul class="logos">
 @foreach (var l in logos)
 {
-<li data-reveal><a href="@p.L(l.Href)">@p.Icon(Logo.All.GetValueOrDefault(l.Id))@l.Name</a></li>
+<li data-reveal><a href="@p.L(l.Href)">@p.Icon(Logo.All.GetValueOrDefault(l.Id), true)@l.Name</a></li>
 }
 </ul>
 <p data-reveal><a class="button secondary" href="@p.L("/works/")">@home.WorksLink <span class="arrow" aria-hidden="true">→</span></a></p></section>

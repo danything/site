@@ -23,6 +23,12 @@
     outline-color var(--doa-duration) var(--doa-ease);
 }
 
+/* 1 行の欄はボタンと同じ高さ */
+:where(input:not([type="checkbox"], [type="radio"]), select) {
+  height: 2.75rem;
+  padding-block: 0;
+}
+
 :where(input:not([type="checkbox"], [type="radio"]), textarea, select):focus {
   outline: 2px solid var(--pico-primary);
   outline-offset: 2px;
@@ -43,13 +49,19 @@
   overflow: hidden;
 }
 
-/* 送れなかったとき・JavaScript が無いときの一言。状態の色は字だけで、地はごく淡く */
+/* 送れなかったとき・JavaScript が無いときの一言。ページの中の通知と同じ淡い面に本文の色の字で、失敗は先頭の ✕ だけ状態の色 */
 .status {
   margin-bottom: var(--doa-space-5);
   padding: var(--doa-space-3) var(--doa-space-4);
-  border-radius: var(--doa-radius-lg);
-  background: color-mix(in srgb, var(--doa-err) 9%, var(--doa-bg));
+  border-radius: var(--doa-radius);
+  background: var(--doa-subtle);
+  color: var(--doa-fg);
+}
+
+.status[data-contact-status]::before {
+  content: "✕ ";
   color: var(--doa-err-text);
+  font-weight: var(--doa-weight-bold);
 }
 
 .status:focus {
