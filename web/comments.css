@@ -1,12 +1,13 @@
 /*
  * ブログのコメント欄 (#yosegaki。src/Doany/Pages/Blog/BlogComments.cshtml と comments.ts)。
- * 色は決めず、サイトの文字色 (currentColor) を薄めて使う。強調の色と線だけサイトに合わせる (下の #yosegaki)
+ * 色は決めず、サイトの文字色・薄い文字色・強調の色・線を使う (下の #yosegaki)。薄くするのは透明度ではなく色で (コントラストを測れるように)
  */
 #yosegaki {
   --ysg-accent: var(--doa-primary-text);
   --ysg-accent-fg: light-dark(#fff, #0b0c0f);
   --ysg-radius: var(--doa-radius-lg);
   --ysg-line: var(--doa-line);
+  --ysg-muted: var(--doa-muted);
   --ysg-surface: transparent;
   color: var(--doa-fg);
 
@@ -27,6 +28,7 @@
   --_accent: var(--ysg-accent, LinkText);
   --_accent-fg: var(--ysg-accent-fg, #fff);
   --_radius: var(--ysg-radius, 0.5rem);
+  --_muted: var(--ysg-muted, color-mix(in srgb, currentColor 70%, transparent));
   --_line: var(--ysg-line, color-mix(in srgb, currentColor 18%, transparent));
   --_surface: var(
     --ysg-surface,
@@ -48,7 +50,7 @@
   padding: 0;
 }
 .ysg-muted {
-  opacity: 0.6;
+  color: var(--_muted);
 }
 .ysg-head {
   display: flex;
@@ -185,12 +187,12 @@
   font-size: 0.9em;
 }
 .ysg-notice {
-  opacity: 0.8;
+  color: var(--_muted);
   font-size: 0.9em;
 }
 .ysg-empty {
   text-align: center;
-  opacity: 0.6;
+  color: var(--_muted);
   padding: 1.5rem 0;
   margin: 0;
 }
@@ -250,7 +252,7 @@ a.ysg-name:hover {
 .ysg-time,
 .ysg-edited,
 .ysg-replyto {
-  opacity: 0.6;
+  color: var(--_muted);
 }
 .ysg-tag {
   font-size: 0.75em;
@@ -263,8 +265,8 @@ a.ysg-name:hover {
   border-color: var(--_accent);
   color: var(--_accent);
 }
-.ysg-pending > .ysg-row {
-  opacity: 0.7;
+.ysg-pending > .ysg-row .ysg-body {
+  color: var(--_muted);
 }
 .ysg-actions {
   display: flex;
@@ -275,28 +277,25 @@ a.ysg-name:hover {
 }
 .ysg-act {
   font: inherit;
-  color: inherit;
+  color: var(--_muted);
   background: none;
   border: 0;
   padding: 0.15rem 0.4rem;
   border-radius: var(--_radius);
-  opacity: 0.65;
   cursor: pointer;
 }
 .ysg-act:hover:not(:disabled) {
-  opacity: 1;
+  color: inherit;
   background: var(--_surface);
 }
 .ysg-act:disabled {
   cursor: default;
 }
 .ysg-liked {
-  opacity: 1;
-  color: #e11d48;
+  color: light-dark(#be123c, #fb7185);
 }
 .ysg-act-approve {
   color: var(--_accent);
-  opacity: 1;
 }
 .ysg-replies {
   margin: 0.25rem 0 0 calc(40px + 0.75rem);
@@ -372,7 +371,7 @@ a.ysg-name:hover {
   margin: 0.5em 0;
   padding-left: 0.8em;
   border-left: 3px solid var(--_line);
-  opacity: 0.85;
+  color: var(--_muted);
 }
 .ysg-body ul,
 .ysg-body ol {
@@ -429,18 +428,17 @@ a.ysg-name:hover {
 }
 .ysg-tab {
   font: inherit;
-  color: inherit;
+  color: var(--_muted);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
   padding: 0.35rem 0.6rem;
   margin-bottom: -1px;
-  opacity: 0.65;
   cursor: pointer;
 }
 .ysg-tab:hover,
 .ysg-tab.ysg-active {
-  opacity: 1;
+  color: inherit;
 }
 /* クリックで残る既定のフォーカス枠は消し、キーボード操作のときだけ出す */
 .ysg-tab:focus:not(:focus-visible) {
