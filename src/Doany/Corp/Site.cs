@@ -68,9 +68,7 @@ public static class Site
         new("aizuchi", "https://github.com/danything/aizuchi"),
         new("worklog"),
         new("yuzuriha", "https://y.doany.io/", "https://github.com/DAnything/yuzuriha"),
-        new("xool", "https://x.doany.io/", "https://github.com/danything/xool"),
         new("lgtm", "https://l.doany.io/", "https://github.com/danything/lgtm"),
-        new("helmMosp", "https://github.com/DAnything/helm-mosp"),
         new("gitops", "https://github.com/danything/gitops"),
     ];
 

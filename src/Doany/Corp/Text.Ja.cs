@@ -252,20 +252,10 @@ public sealed partial class Text
                 Name = "yuzuriha（譲葉）",
                 Body = "0 円物件を複数の掲載サイトから毎日集めて、衛星写真の地図の上に出すサイトです。",
             },
-            ["xool"] = new()
-            {
-                Name = "𝕏ool",
-                Body = "前の日に 𝕏 にした自分のポストを集計して、件数・反応・インプレッションなどを通信簿として毎日自動でポストするサービスです。API が 1 件ごとに課金されるので、ポストしなかった日は何もポストしません。",
-            },
             ["lgtm"] = new()
             {
                 Name = "lgtm",
                 Body = "画像に LGTM の文字を重ねて共有するサービスです。変換はブラウザの中でします。wasm にした giflib と libwebp で、アニメーションの GIF・WebP も動きを残したまま WebP にし、読み込みと書き出しは 2 つの Web Worker で同時に進めます。できあがると、貼り付け用の img タグがクリップボードに入ります。",
-            },
-            ["helmMosp"] = new()
-            {
-                Name = "helm-mosp",
-                Body = "オープンソースの勤怠管理 MosP を Kubernetes で動かすためのイメージと Helm chart です。毎月本家の更新を確かめてイメージを作り直し、GHCR に置いています。DB の初期構築は init container がやります。",
             },
             ["gitops"] = new()
             {
