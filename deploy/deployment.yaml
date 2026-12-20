@@ -27,11 +27,14 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         runAsGroup: 65532
+        # コメントの DB (PVC comments) を書けるようにする。yosegaki から移した中身は uid 1000 のものなので、グループで書く
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: corp
-          image: ghcr.io/danything/site:08957c4e1df47a12a8147e3524f04d5d1962d770
+          image: ghcr.io/danything/site:f8b12f98c0aa4967b80a665a684a0f34503452a3
           ports:
             - name: http
               containerPort: 8080
@@ -74,11 +77,52 @@ spec:
                 secretKeyRef:
                   name: corp-secrets
                   key: turnstile-secret
+            # ブログのコメント (docs/comments.md)。DB は PVC comments (pvc.yaml)
+            - name: COMMENTS_DB
+              value: /data/yosegaki.db
+            - name: COMMENTS_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: corp-secrets
+                  key: comments-secret
+            - name: COMMENTS_ADMIN_EMAIL
+              value: info@doany.io
+            # 管理者のログイン。Entra ID のアプリ (Argo CD と同じ登録。リダイレクト URI は danything/gitops の pulumi/) のロール admin
+            - name: OIDC_ISSUER
+              value: https://login.microsoftonline.com/22ac977d-b140-4dc8-8150-90d645d3475b/v2.0
+            - name: OIDC_CLIENT_ID
+              value: b0fa498f-7e6a-4fe1-a1c6-16fbbb6f397e
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: corp-secrets
+                  key: oidc-client-secret
+            - name: OIDC_ADMIN_GROUPS
+              value: admin
+            # 新着と返信の知らせ。クラスタの smtp-relay (Microsoft 365 へ送る) を通す
+            - name: SMTP_HOST
+              value: smtp-relay.smtp-relay.svc
+            # ユーザー名は <テナント ID>@<smtp-relay のクライアント ID> (秘密ではない)、TLS なし
+            - name: SMTP_USER
+              value: 22ac977d-b140-4dc8-8150-90d645d3475b@fd45a316-97cc-4480-8da8-487109403520
+            - name: SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: corp-secrets
+                  key: smtp-password
+            - name: SMTP_FROM
+              value: info@doany.io
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          # 書けるのはコメントの DB と /tmp (SQLite の一時ファイル) だけ
+          volumeMounts:
+            - name: comments
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 10m
@@ -100,3 +144,10 @@ spec:
             preStop:
               sleep:
                 seconds: 5
+      volumes:
+        - name: comments
+          persistentVolumeClaim:
+            claimName: comments
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

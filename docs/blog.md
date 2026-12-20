@@ -101,7 +101,10 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 
 ## CI
 
-blog から移す: 翻訳 (translate)・ニュースレター・Zenn 同期・リンク切れ (lychee)・a11y (axe)・RSS の `feed` ブランチ。スクリプトは TS のまま `web/` に置き、Bun で動かす (画面の TS と同じ検査を通す)。`feed` と a11y は CI でアプリを起動してそこから取る (本番は Cloudflare が Actions を止めるので取らない)。
+blog から移した: 翻訳 (`translate.yml`、決まりは `.github/translate.md`)・ニュースレター (`newsletter.yml`)・Zenn 同期 (`zenn-sync.yml`、`zenn` ブランチ)・リンク切れ (`links.yml`・`lychee.toml`)・a11y (`a11y.yml`、axe)・RSS の `feed` ブランチ (`feed.yml`)・Claude Code Review。スクリプトは TS のまま `web/ci/`・`web/a11y/` に置き、Bun で動かす (画面の TS と同じ検査を通す)。`feed` と a11y は CI でイメージを起動してそこから取る (本番は Cloudflare が Actions を止めるので取らない。GitHub カードの数字とコメント数は取りに行かせず、中身を毎回同じにする)。
+
+- Zenn の連携先は danything/site の `zenn` ブランチ (Zenn のダッシュボードで設定する)。消した記事は `web/ci/zenn-sync.ts` の `RETIRED` に入れて非公開にする (ファイルを消しても Zenn では消えない)
+- `feed` ブランチは force push せず、RSS が変わったときだけコミットを足す
 
 ## 依存
 

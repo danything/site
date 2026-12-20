@@ -45,3 +45,25 @@ spec:
       backendRefs:
         - name: corp
           port: 80
+---
+# 前のコメントサーバー (yosegaki) のホスト。コメントは記事の中に移ったので、アプリ (src/Doany/Blog/Legacy.cs) がどのパスも /blog/ へ 301 で送る。
+# danything/blog の HTTPRoute (同じホスト名) が残っているあいだは、先に作られたあちらが勝つ。あちらを外すと、こちらに切り替わる
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: corp-old-comments
+  namespace: corp
+spec:
+  parentRefs:
+    - name: doany
+      namespace: kube-system
+      sectionName: https
+  hostnames: ["yk.doany.io"]
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: corp
+          port: 80

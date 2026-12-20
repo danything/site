@@ -5,5 +5,14 @@
     "docker:pinDigests",
     "customManagers:dockerfileVersions"
   ],
-  "argocd": { "managerFilePatterns": ["/^deploy/.+\\.yaml$/"] }
+  "argocd": { "managerFilePatterns": ["/^deploy/.+\\.yaml$/"] },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: \"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    }
+  ]
 }

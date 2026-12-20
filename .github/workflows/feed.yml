@@ -1,0 +1,63 @@
+name: Feed
+
+# ブログの RSS (/blog/rss.xml) を feed ブランチの rss.xml にも置く。doany.io は Cloudflare がデータセンターからの
+# アクセスにチャレンジを出すので、GitHub Actions などからはサイトの RSS を読めない (5ym/5ym のプロフィールの metrics)。
+# そうしたものは https://raw.githubusercontent.com/danything/site/feed/rss.xml を読む。
+# 中身は CI の中でイメージを起動して取る。変わったときだけ feed ブランチにコミットを足す
+on:
+  push:
+    branches: [main]
+    paths:
+      - "blog/**"
+      - "src/Doany/Blog/**"
+      - ".github/workflows/feed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: feed
+  cancel-in-progress: true
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: site:ci
+          cache-from: type=gha
+
+      - name: RSS を取る
+        run: |
+          # GitHub カードの数字・コメント数を取りに行かせない (中身を毎回同じにする)
+          docker run -d --name site -p 127.0.0.1:8080:8080 --add-host api.github.com:127.0.0.1 --add-host yk.doany.io:127.0.0.1 site:ci
+          for _ in $(seq 60); do curl -fs -o /dev/null http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fsS -o /tmp/rss.xml http://127.0.0.1:8080/blog/rss.xml || { docker logs site; exit 1; }
+
+      - name: feed ブランチに置く
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work=$(mktemp -d)
+          cd "$work"
+          if git clone -q --depth 1 --branch feed "$remote" .; then :; else
+            git init -q -b feed
+          fi
+          cp /tmp/rss.xml rss.xml
+          git add rss.xml
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "rss.xml (${GITHUB_SHA::7})"
+          git push -q "$remote" feed

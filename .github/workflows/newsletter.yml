@@ -1,0 +1,58 @@
+name: Newsletter
+
+# 新しい記事が追加されたら Buttondown にメールを作る (web/ci/newsletter.ts)。
+# 既定は下書き作成なので、内容を確かめてから Buttondown 側で送信する。
+# 自動送信に切り替えるときは NEWSLETTER_STATUS を about_to_send にする。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "blog/posts/**.md"
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "対象の記事 (スペース区切り、省略時は直近の push の差分)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 差分を取るため直前のコミットも必要
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: web/package.json
+
+      - name: Collect newly added posts
+        id: collect
+        env:
+          INPUT_FILES: ${{ inputs.files }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$INPUT_FILES" ]; then
+            FILES="$INPUT_FILES"
+          else
+            # 追加 (A) されたファイルのみ。既存記事の修正では配信しない。
+            # 1 回の push に複数のコミットがあると直前のコミットが浅いクローンに無いので取ってくる
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "$BEFORE"
+            FILES=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" \
+              -- 'blog/posts/**.md' | tr '\n' ' ')
+          fi
+          echo "対象: ${FILES:-なし}"
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+
+      - name: Create newsletter
+        if: steps.collect.outputs.files != ''
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          NEWSLETTER_STATUS: draft
+          FILES: ${{ steps.collect.outputs.files }}
+        run: bun web/ci/newsletter.ts $FILES

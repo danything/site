@@ -2,3 +2,5 @@
 /**/obj/
 /web/node_modules/
 /web/out/
+/web/playwright-report/
+/web/test-results/
