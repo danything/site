@@ -225,7 +225,7 @@ export class Center {
     const el = document.getElementById(`ysg-${c.id}`);
     if (!el) return;
     ev.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.scrollIntoView({ block: "center" });
     flash(el);
   }
 

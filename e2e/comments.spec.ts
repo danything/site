@@ -202,7 +202,7 @@ const editor = (page: Page) => w(page).locator(":scope > form.ysg-editor");
 
 async function post(page: Page, body: string, name = "たろう") {
   const f = editor(page);
-  await f.getByPlaceholder("名前").fill(name);
+  await f.getByLabel("名前").fill(name);
   await f.locator("textarea").fill(body);
   await f.getByRole("button", { name: "送信" }).click();
 }
@@ -216,9 +216,9 @@ test("空のスレッドと投稿・プレビュー・並び替え", async ({ pa
 
   const f = editor(page);
   await expect(f.getByRole("button", { name: "送信" })).toBeDisabled();
-  await f.getByPlaceholder("名前").fill("たろう");
-  await f.getByPlaceholder("メール (任意・非公開)").fill("taro@example.com");
-  await f.getByPlaceholder("サイト (任意)").fill("https://taro.example");
+  await f.getByLabel("名前").fill("たろう");
+  await f.getByLabel("メール (任意・非公開)").fill("taro@example.com");
+  await f.getByLabel("サイト (任意)").fill("https://taro.example");
   // メールを入れると返信の知らせのチェックが出る
   await expect(f.locator(".ysg-check")).toHaveText("返信をメールで受け取る");
   await f.locator(".ysg-check input").check();
@@ -257,7 +257,7 @@ test("空のスレッドと投稿・プレビュー・並び替え", async ({ pa
 
   // 名前などは覚えている
   await page.reload();
-  await expect(editor(page).getByPlaceholder("名前")).toHaveValue("たろう");
+  await expect(editor(page).getByLabel("名前")).toHaveValue("たろう");
   await expect(editor(page).locator(".ysg-check input")).toBeChecked();
 });
 
@@ -346,10 +346,10 @@ test("承認待ち・サーバーのエラー・もっと見る", async ({ page 
   await expect(w(page).locator(".ysg-count")).toHaveText("コメント");
 
   // サーバーに断られたらその言葉を出す (サイトの形はブラウザでは通るがサーバーが断る)
-  await f.getByPlaceholder("サイト (任意)").fill("ftp://example.com");
+  await f.getByLabel("サイト (任意)").fill("ftp://example.com");
   await post(page, "断られる");
   await expect(f.locator(".ysg-error")).toHaveText("website は http(s) の URL");
-  await f.getByPlaceholder("サイト (任意)").fill("");
+  await f.getByLabel("サイト (任意)").fill("");
 
   for (const body of ["いち", "に", "さん"]) {
     await post(page, body);
@@ -386,7 +386,7 @@ test("通知の欄・自分宛ての返信・#ysg- で飛ぶ", async ({ page, br
   const root = w(other).locator(`#${id}`);
   await root.getByRole("button", { name: "返信" }).click();
   await root.locator("textarea").fill("お返事");
-  await root.getByPlaceholder("名前").fill("じろう");
+  await root.getByLabel("名前").fill("じろう");
   await root.getByRole("button", { name: "送信" }).click();
   await expect(root.locator(".ysg-replies > li")).toHaveCount(1);
   await other.close();
@@ -504,7 +504,7 @@ test("英語・読めないサーバー", async ({ page }) => {
   await T.open(page, "posts/f", { lang: "en" });
   await expect(w(page)).toHaveAttribute("lang", "en");
   await expect(w(page).locator(".ysg-count")).toHaveText("Comments");
-  await editor(page).getByPlaceholder("Name").fill("Taro");
+  await editor(page).getByLabel("Name").fill("Taro");
   await editor(page).locator("textarea").fill("hello");
   await editor(page).getByRole("button", { name: "Post" }).click();
   await expect(w(page).locator(".ysg-count")).toHaveText("1 comment");
@@ -536,7 +536,7 @@ test("Turnstile (Cloudflare のテスト用の鍵)", async ({ page }) => {
   await expect(w(page).locator(".ysg-count")).toHaveText("コメント");
   expect(loaded).toEqual([]);
   // 投稿欄に触れたら読み、送るときにトークンを取る
-  await editor(page).getByPlaceholder("名前").fill("たろう");
+  await editor(page).getByLabel("名前").fill("たろう");
   await expect.poll(() => loaded.length).toBeGreaterThan(0);
   await editor(page).locator("textarea").fill("人間です");
   await editor(page).getByRole("button", { name: "送信" }).click();

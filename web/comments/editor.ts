@@ -22,6 +22,9 @@ export interface EditorProps {
   onclose?: () => void;
 }
 
+// 本文の欄とラベルを結ぶ id の通し番号 (投稿欄はいくつも開く)
+let seq = 0;
+
 export class Editor {
   readonly el: HTMLFormElement;
   private parentId: number | null;
@@ -41,6 +44,7 @@ export class Editor {
   private fields: HTMLElement | null;
   private inputs: [keyof Author, HTMLInputElement][] = [];
   private hp: HTMLInputElement;
+  private textLabel: HTMLLabelElement;
   private textarea: HTMLTextAreaElement;
   private preview: HTMLElement;
   private turnstileEl: HTMLElement;
@@ -82,6 +86,9 @@ export class Editor {
     // ハニーポット。人間には見えない
     this.hp = part(el, ".ysg-hp");
     this.textarea = part(el, ".ysg-textarea");
+    this.textLabel = part(el, ".ysg-text-label");
+    this.textarea.id = `ysg-text-${++seq}`;
+    this.textLabel.htmlFor = this.textarea.id;
     this.textarea.rows = small ? 3 : 4;
     if (this.parentId !== null)
       this.textarea.placeholder = t.replyPlaceholder.replace(
@@ -166,6 +173,7 @@ export class Editor {
     place(this.el, [
       this.fields,
       this.hp,
+      this.textLabel,
       previewing ? this.preview : this.textarea,
       this.siteKey && this.turnstileEl,
       this.foot,
