@@ -157,3 +157,19 @@ public sealed class ServedTests
     [TestMethod]
     public void ILIKEの記号を文字どおりにする() => Assert.AreEqual("a\\%b\\_c\\\\d", Twenty.EscapeLike("a%b_c\\d"));
 }
+
+[TestClass]
+public sealed class HighlighterTests
+{
+    [TestMethod]
+    // コードの淡い面 (#eff1f4) で 4.01:1 の注釈の色は黒へ寄せ、足りている色はそのまま
+    [DataRow("#6e7781", 0xeff1f4, 0, false)]
+    [DataRow("#0550ae", 0xeff1f4, 0, true)]
+    [DataRow("#8b949e", 0x1a1b20, 255, true)]
+    public void Readable(string color, int bg, int toward, bool same)
+    {
+        var r = Doany.Blog.Highlighter.Readable(color, bg, toward);
+        Assert.AreEqual(same, r == color, r);
+        Assert.AreEqual(7, r.Length);
+    }
+}

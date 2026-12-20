@@ -93,12 +93,36 @@ public sealed class Highlighter
         var sb = new StringBuilder();
         foreach (var ((l, d, s), c) in classes.OrderBy(x => x.Value, StringComparer.Ordinal))
         {
-            sb.Append('.').Append(c).Append("{color:light-dark(").Append(l.Length > 0 ? l : "inherit").Append(',').Append(d.Length > 0 ? d : "inherit").Append(')');
+            sb.Append('.').Append(c).Append("{color:light-dark(").Append(l.Length > 0 ? Readable(l, 0xeff1f4, 0) : "inherit").Append(',').Append(d.Length > 0 ? Readable(d, 0x1a1b20, 255) : "inherit").Append(')');
             if ((s & 1) != 0) sb.Append(";font-style:italic");
             if ((s & 2) != 0) sb.Append(";font-weight:700");
             sb.Append("}\n");
         }
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// コードの面 (blog.css の .code。--doa-subtle) の上で 4.5:1 に届かない字の色 (#rrggbb) を、届くまで toward (0 は黒・255 は白) へ寄せる。
+    /// テーマは白か黒の地に合わせてあり、淡い面では控えた色 (注釈) が足りなくなる
+    /// </summary>
+    internal static string Readable(string color, int bg, int toward)
+    {
+        if (color.Length != 7 || color[0] != '#' || !int.TryParse(color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var c)) return color;
+        static double Lum(int rgb)
+        {
+            static double Ch(int v) { var x = v / 255.0; return x <= 0.04045 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Ch(rgb >> 16 & 255) + 0.7152 * Ch(rgb >> 8 & 255) + 0.0722 * Ch(rgb & 255);
+        }
+        var lb = Lum(bg);
+        for (var step = 0; step <= 20; step++)
+        {
+            int Mix(int v) => (int)Math.Round(v + (toward - v) * step / 20.0);
+            var m = Mix(c >> 16 & 255) << 16 | Mix(c >> 8 & 255) << 8 | Mix(c & 255);
+            var lc = Lum(m);
+            if ((Math.Max(lb, lc) + 0.05) / (Math.Min(lb, lc) + 0.05) >= 4.5)
+                return step == 0 ? color : "#" + m.ToString("x6", CultureInfo.InvariantCulture);
+        }
+        return color;
     }
 
     IGrammar Grammar(string scope)

@@ -2,6 +2,7 @@
 
 danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSlices + Native AOT) の `Blog` に作り直し、`https://doany.io/blog/<slug>/` へ移す。
 見た目は corp と同じ 1 つのサイトにする (ヘッダー・フッター・明暗・字。denpa の design.md)。
+決まりの例外は 1 つで、本文の表の行の線と引用の左の線は読み物の慣わしとして残す (ほかの区切りは線にせず、余白・淡い面・件の面で分ける)。
 
 ## URL
 
