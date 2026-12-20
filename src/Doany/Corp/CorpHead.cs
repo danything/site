@@ -9,16 +9,16 @@ public static class CorpHead
 {
     /*
      * ブラウザの Speculation Rules で、サイトの中のページを開かれる前に読んでおく (ブログと同じ)。
-     * スマホでは画面に見えているリンク (eagerness は eager)。
-     * - prerender (裏で描画まで済ませる): 押したら待たずに切り替わる
-     * - prefetch (HTML だけを取る): prerender が間に合わない・数の上限で捨てられたときも、通信は待たずに済む
+     * - prefetch (HTML だけを取る): 画面のリンクを先に取る (eager)。押したときに通信を待たずに済む
+     * - prerender (裏で描画まで済ませる): 指・マウスを乗せたリンクだけ (moderate)。押したら待たずに切り替わる。
+     *   全部を裏で描くと CPU と通信を使いすぎるので、押しそうなものだけにする
      * お問い合わせ (/contact/) は prefetch だけにする。裏で描くとボット対策 (Turnstile) の枠を開く前に作ってしまい、
      * 確かめの期限が開いたときに切れていることがある。読まないのはページではないもの (サイトマップ・画像・問い合わせの API など) と、
      * 同じページの中への移動・新しいタブで開くもの・ダウンロード
      */
     const string Targets = """{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt","/static/*","/assets/*","/api/*"]}},{"not":{"selector_matches":["[href^=\"#\"]","[target]","[download]"]}}""";
     const string SpeculationRules = "{\"prefetch\":[" + Targets + "]},\"eagerness\":\"eager\"}],\"prerender\":[" + Targets
-        + """,{"not":{"href_matches":["/contact/*","/en/contact/*"]}}]},"eagerness":"eager"}]}""";
+        + """,{"not":{"href_matches":["/contact/*","/en/contact/*"]}}]},"eagerness":"moderate"}]}""";
 
     public static HeadModel Of(LayoutModel m)
     {

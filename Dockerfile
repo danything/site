@@ -7,20 +7,31 @@
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0.101-resolute-aot@sha256:dcff5b9a2df3503e29e1c906b9ae75644083efc2d4ee723070320a59c7d153f9
 ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute-chiseled@sha256:35afbb04b2c3bef1648e794eec329de7124c1bc492fcfd3e600dbd704e5e8f90
 
-# ソースと、Blades (CSS) の使う部品。Blades は npm の配布物から layered/* を取り、全ページで読むもの (blades.css) と
-# フォームの部品 (blades-forms.css) にまとめる。版は Renovate が上げる
-FROM ${SDK_IMAGE} AS src
-WORKDIR /src
+ARG BUN_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
+
+# 画面の CSS と TS (web/) を bun build で圧縮して /out/assets に出す。検査 (lint・fmt・型) は CI (check.yml)。
+# Blades (CSS) は npm の配布物から layered/* を取り、全ページで読むもの (blades.css) とフォームの部品 (blades-forms.css) にまとめて同じく圧縮する。
+# 版は Renovate が上げる。ファイル名にハッシュは付けない (アプリが起動時に付ける。Shared/Assets.cs)
+FROM ${BUN_IMAGE} AS web
+WORKDIR /web
 # renovate: datasource=npm depName=@sveti/blades
 ARG BLADES_VERSION=3.1.4
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
+COPY web/ ./
+RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
+ && cat variables.css layout/document.css content/typography.css content/link.css content/button.css content/misc.css utilities.css > /web/blades.css \
+ && cp forms/basics.css /web/blades-forms.css \
+ && mkdir -p /out/licenses/blades && cp /tmp/package/LICENSE.md /out/licenses/blades/ \
+ && cd /web && bun build --minify site.ts site.css home.css contact.css blades.css blades-forms.css --outdir /out/assets
+
+# .NET のソース
+FROM ${SDK_IMAGE} AS src
+WORKDIR /src
 COPY Directory.Build.props Doany.slnx global.json ./
 COPY src/ ./src/
 COPY tests/ ./tests/
-RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
- && cat variables.css layout/document.css content/typography.css content/link.css content/button.css content/misc.css utilities.css > /src/src/Doany/wwwroot/assets/blades.css \
- && cp forms/basics.css /src/src/Doany/wwwroot/assets/blades-forms.css \
- && mkdir -p /out/licenses/blades && cp /tmp/package/LICENSE.md /out/licenses/blades/
+COPY --from=web /out/assets/ ./src/Doany/wwwroot/assets/
+COPY --from=web /out/licenses/ /out/licenses/
 
 FROM src AS test
 RUN dotnet run --project tests/Doany.Tests

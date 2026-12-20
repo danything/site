@@ -7,8 +7,17 @@
  * - トップ (.bento): ソフトウェアで描いている端末を見分けて <html data-lite> を付け、動き続ける飾りを止める
  * - 問い合わせ (form[data-contact]): fetch で送る (JavaScript が無ければ普通のフォームの送信になる)
  */
+/// <reference lib="dom" />
 
-for (const link of document.querySelectorAll("[data-lang-switch]")) {
+declare global {
+  interface Window {
+    turnstile?: { reset(): void };
+  }
+}
+
+for (const link of document.querySelectorAll<HTMLElement>(
+  "[data-lang-switch]",
+)) {
   link.addEventListener("click", () => {
     const secure = location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
@@ -17,27 +26,37 @@ for (const link of document.querySelectorAll("[data-lang-switch]")) {
 
 /* 回る順。OS に合わせるの次は OS と逆の明暗にして、1 回目の押下で必ず見た目が変わるようにする */
 const themeOrder = () =>
-  matchMedia("(prefers-color-scheme: dark)").matches ? ["auto", "light", "dark"] : ["auto", "dark", "light"];
+  matchMedia("(prefers-color-scheme: dark)").matches
+    ? ["auto", "light", "dark"]
+    : ["auto", "dark", "light"];
 
 const currentTheme = () => {
   const t = document.documentElement.dataset.theme;
   return t === "light" || t === "dark" ? t : "auto";
 };
 
-const showTheme = (button, mode) => {
+const showTheme = (button: HTMLElement, mode: string) => {
   button.dataset.mode = mode;
-  const label = button.dataset[`label${mode[0].toUpperCase()}${mode.slice(1)}`] ?? "";
+  const label =
+    button.dataset[`label${mode[0].toUpperCase()}${mode.slice(1)}`] ?? "";
   button.setAttribute("aria-label", label);
   button.title = label;
 };
 
-for (const button of document.querySelectorAll("[data-theme-switch]")) {
+for (const button of document.querySelectorAll<HTMLElement>(
+  "[data-theme-switch]",
+)) {
   showTheme(button, currentTheme());
   /* 裏で描いたページが開かれたら、合わせ直した明暗 (Head.cshtml) をボタンにも出す */
-  document.addEventListener("prerenderingchange", () => showTheme(button, currentTheme()), { once: true });
+  document.addEventListener(
+    "prerenderingchange",
+    () => showTheme(button, currentTheme()),
+    { once: true },
+  );
   button.addEventListener("click", () => {
     const modes = themeOrder();
-    const next = modes[(modes.indexOf(currentTheme()) + 1) % modes.length];
+    const next =
+      modes[(modes.indexOf(currentTheme()) + 1) % modes.length] ?? "auto";
     if (next === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = next;
     try {
@@ -60,9 +79,12 @@ if (document.querySelector(".bento")) {
   const detect = () => {
     const gl = document.createElement("canvas").getContext("webgl");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    const renderer = info ? String(gl?.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    const renderer = info
+      ? String(gl?.getParameter(info.UNMASKED_RENDERER_WEBGL))
+      : "";
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    if (!gl || /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer)) document.documentElement.dataset.lite = "";
+    if (!gl || /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer))
+      document.documentElement.dataset.lite = "";
   };
   if ("requestIdleCallback" in window) requestIdleCallback(detect);
   else setTimeout(detect, 0);
@@ -72,16 +94,19 @@ if (document.querySelector(".bento")) {
  * 入力の検査はブラウザ (required・maxlength・type="email") に任せ、サーバーの結果だけを表示する。
  * 応答は Contact.cs の { ok } か { ok: false, error, fields }
  */
-const form = document.querySelector("form[data-contact]");
+const form = document.querySelector<HTMLFormElement>("form[data-contact]");
 if (form) {
   const fields = ["name", "email", "company", "message"];
-  const status = form.querySelector("[data-contact-status]");
-  const button = form.querySelector("button[type=submit]");
+  const status = form.querySelector<HTMLElement>("[data-contact-status]")!;
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
 
-  const showError = (code, invalid = []) => {
+  const showError = (code: string, invalid: string[] = []) => {
     for (const name of fields) {
       const el = form.elements.namedItem(name);
-      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) continue;
+      if (!(
+        el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+      ))
+        continue;
       if (invalid.includes(name)) {
         el.setAttribute("aria-invalid", "true");
         el.setAttribute("aria-describedby", `${name}-error`);
@@ -90,7 +115,10 @@ if (form) {
         el.removeAttribute("aria-describedby");
       }
     }
-    status.textContent = status.getAttribute(`data-msg-${code}`) ?? status.getAttribute("data-msg-unavailable") ?? "";
+    status.textContent =
+      status.getAttribute(`data-msg-${code}`) ??
+      status.getAttribute("data-msg-unavailable") ??
+      "";
     status.hidden = false;
     status.focus();
   };
@@ -106,9 +134,15 @@ if (form) {
       const res = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new URLSearchParams(new FormData(form)),
+        body: new URLSearchParams(
+          new FormData(form) as unknown as Record<string, string>,
+        ),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        fields?: string[];
+      };
       if (res.ok && data.ok) {
         location.assign(form.dataset.thanks ?? "/");
         return;
@@ -124,3 +158,4 @@ if (form) {
     button.textContent = label;
   });
 }
+export {};

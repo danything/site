@@ -90,22 +90,22 @@ a:hover > .arrow.down {
   pointer-events: none;
   background:
     radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--pico-primary) 22%, transparent),
-      transparent
-    )
+        closest-side,
+        color-mix(in srgb, var(--pico-primary) 22%, transparent),
+        transparent
+      )
       0 0 / 60% 70% no-repeat,
     radial-gradient(
-      closest-side,
-      color-mix(in srgb, #8b5cf6 16%, transparent),
-      transparent
-    )
+        closest-side,
+        color-mix(in srgb, #8b5cf6 16%, transparent),
+        transparent
+      )
       100% 30% / 55% 65% no-repeat,
     radial-gradient(
-      closest-side,
-      color-mix(in srgb, #14b8a6 12%, transparent),
-      transparent
-    )
+        closest-side,
+        color-mix(in srgb, #14b8a6 12%, transparent),
+        transparent
+      )
       40% 100% / 50% 60% no-repeat;
 }
 
