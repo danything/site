@@ -84,14 +84,18 @@ public sealed class Posts
         return (i > 0 ? list[i - 1] : null, i + 1 < list.Count ? list[i + 1] : null);
     }
 
-    /// <summary>関連記事: タグの重なりの数 → 同じカテゴリ → 新しい順で 3 本 (重なりもカテゴリも無いものは出さない)</summary>
-    public IReadOnlyList<Post> Related(Post post) =>
-        Published(post.Lang)
-            .Where(p => p.Slug != post.Slug)
+    /// <summary>関連記事: タグの重なりの数 → 同じカテゴリ → 新しい順で 3 本 (重なりもカテゴリも無いものは出さない)。
+    /// すぐ下に出る前後の記事は除く</summary>
+    public IReadOnlyList<Post> Related(Post post)
+    {
+        var (newer, older) = Neighbors(post);
+        return Published(post.Lang)
+            .Where(p => p.Slug != post.Slug && p.Slug != newer?.Slug && p.Slug != older?.Slug)
             .Select(p => (Post: p, Tags: p.Tags.Intersect(post.Tags, StringComparer.Ordinal).Count(), Same: p.Category is not null && p.Category == post.Category))
             .Where(x => x.Tags > 0 || x.Same)
             .OrderByDescending(x => x.Tags).ThenByDescending(x => x.Same).ThenByDescending(x => x.Post.Published)
             .Take(3).Select(x => x.Post).ToList();
+    }
 
     /// <summary>原文ファイル全体の SHA-256 の先頭 16 文字 (翻訳の CI と同じ)</summary>
     public static string Hash(byte[] raw) => Convert.ToHexStringLower(SHA256.HashData(raw))[..16];

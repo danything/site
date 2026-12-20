@@ -27,7 +27,8 @@ public sealed record BlogText
     public required string Translated { get; init; }
     public required string ReadOriginal { get; init; }
     public required string Outdated { get; init; }
-    public required string License { get; init; }
+    /// <summary>記事の下のライセンスの 1 行。{link} に CC BY-NC-SA 4.0 のリンクが入る</summary>
+    public required string LicenseNote { get; init; }
     public required string Share { get; init; }
     public required string CopyUrl { get; init; }
     public required string Copied { get; init; }
@@ -70,7 +71,7 @@ public sealed record BlogText
         Translated = "",
         ReadOriginal = "",
         Outdated = "",
-        License = "ライセンス",
+        LicenseNote = "この記事は {link} で公開しています。",
         Share = "シェア",
         CopyUrl = "URL をコピー",
         Copied = "コピーしました",
@@ -112,7 +113,7 @@ public sealed record BlogText
         Translated = "This post was translated from the Japanese original with AI.",
         ReadOriginal = "Read the original (Japanese)",
         Outdated = "The Japanese original has been updated since this translation.",
-        License = "License",
+        LicenseNote = "This post is licensed under {link}.",
         Share = "Share",
         CopyUrl = "Copy URL",
         Copied = "Copied",

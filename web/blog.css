@@ -535,6 +535,8 @@
 /* ---- 記事の終わり ---- */
 .post-foot {
   margin-top: 3rem;
+  padding-top: var(--doa-space-6);
+  border-top: 1px solid var(--doa-line);
   display: grid;
   gap: var(--doa-space-6);
 
@@ -553,31 +555,13 @@
   }
 }
 
-.license {
-  padding: var(--doa-space-4);
-  border: 1px solid var(--doa-line);
-  border-radius: var(--doa-radius-lg);
+.share .license,
+.kofi p {
   font-size: var(--doa-text-sm);
+}
 
-  & .license-title {
-    font-weight: var(--doa-weight-bold);
-  }
-
-  & dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--doa-space-2) var(--doa-space-6);
-    margin: var(--doa-space-3) 0 0;
-  }
-
-  & dt {
-    color: var(--doa-muted);
-    font-size: var(--doa-text-xs);
-  }
-
-  & dd {
-    margin: 0;
-  }
+.share .license {
+  margin-top: var(--doa-space-2);
 }
 
 .share ul,

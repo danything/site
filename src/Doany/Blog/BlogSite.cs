@@ -345,6 +345,9 @@ public sealed class BlogSite
         return sb.ToString();
     }
 
+    /// <summary>記事のライセンス (記事の下の 1 行と JSON-LD)</summary>
+    public const string LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
+
     /// <summary>JSON-LD (記事は BlogPosting)。日本語はそのまま書く</summary>
     public static string JsonLd(PostModel m)
     {
@@ -367,6 +370,7 @@ public sealed class BlogSite
             w.WriteString("name", m.T.Author);
             w.WriteString("url", Site.Origin + Langs.LocaleUrl("/blog/about/", p.Lang));
             w.WriteEndObject();
+            w.WriteString("license", LicenseUrl);
             if (p.Tags.Length > 0)
             {
                 w.WriteStartArray("keywords");
