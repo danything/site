@@ -185,8 +185,6 @@ public sealed class ProfileText
     /// <summary>ブログへの段落。{link} にブログへのリンク (BlogLink) を入れる</summary>
     public required string Blog { get; init; }
     public required string BlogLink { get; init; }
-    /// <summary>SNS の並びの名前 (読み上げ用)</summary>
-    public required string Links { get; init; }
     /// <summary>事業者情報 (/company/#profile) の節の題と、{link} にプロフィールへのリンク (Title) を入れる 1 行</summary>
     public required string CompanyTitle { get; init; }
     public required string CompanySummary { get; init; }

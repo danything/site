@@ -30,12 +30,6 @@
 <p class="body">@para</p>
 }
 <p class="body">@blog[0]<a href="@p.L(Site.Blog)">@pr.BlogLink</a>@blog[1]</p>
-<ul class="person-links" aria-label="@pr.Links">
-@foreach (var s in Site.Social)
-{
-<li><a href="@s.Url" rel="me">@s.Name</a></li>
-}
-</ul>
 <section class="profile" aria-labelledby="career"><h2 id="career">@pr.CareerTitle</h2><ol class="timeline">
 @foreach (var e in Site.Career)
 {

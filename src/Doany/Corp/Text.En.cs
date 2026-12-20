@@ -333,7 +333,6 @@ public sealed partial class Text
             ],
             Blog = "My {link} is where I write down what I've actually tried and figured out, from Linux, networking and web app development to car coding and vehicle registration paperwork in Japan.",
             BlogLink = "blog",
-            Links = "Social media",
             CompanyTitle = "Owner's profile",
             CompanySummary = "Ryuki Maruyama's career and licences are on the {link} page.",
             CareerTitle = "Career",
@@ -373,7 +372,7 @@ public sealed partial class Text
                 ["prm"] = new()
                 {
                     Title = "PRM SaaS company",
-                    Body = "On a Scrum team: moved the database and backend from Amplify to MySQL and Laravel, split email delivery out into C# / .NET, and rebuilt the frontend in Next.js with full-text search in Go and OpenSearch. The team won a Findy Team+ Award 2024.",
+                    Body = "On a Scrum team: moved the database and backend from Amplify to MySQL and Laravel, and split email delivery out into C# / .NET. The team won a Findy Team+ Award 2024.",
                 },
                 ["autoParts"] = new()
                 {
