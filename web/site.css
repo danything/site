@@ -39,16 +39,27 @@
   --doa-space-4: 1rem;
   --doa-space-5: 1.5rem;
   --doa-space-6: 2rem;
+  /* 節と節の間のような大きな区切り (denpa より広い紙面のぶん 1 段足す) */
+  --doa-space-7: 3rem;
   --doa-gutter: 1rem;
   --doa-width: 64rem;
 
   /* 字の大きさと太さ。BIZ UDPゴシックは 400 と 700 だけ */
   --doa-text-xs: 0.75rem;
   --doa-text-sm: 0.875rem;
+  --doa-text-base: 1rem;
   --doa-text-lg: 1.125rem;
   --doa-text-xl: 1.5rem;
   --doa-weight: 400;
   --doa-weight-bold: 700;
+
+  /* ボタンと 1 行の欄の高さ。ふつうと、件の中の字だけのボタン (指で押せる 40px) */
+  --doa-btn-h: 2.75rem;
+  --doa-btn-h-sm: 2.5rem;
+
+  /* 重なりの段 (部品をまたいで比べるものだけ。部品の中の前後は数字で書く) */
+  --doa-z-header: 10;
+  --doa-z-skip: 20;
 
   /*
 	 * 動き (denpa の「動き」)。時間は 4 つ + ページの入り、曲線は 3 つ。画面ごとに数字を書かない。
@@ -169,10 +180,6 @@ body {
   line-break: strict;
   background: var(--doa-bg);
   color: var(--doa-fg);
-  /* OS の明暗が切り替わったら、地と字をなめらかに移す */
-  transition:
-    background-color var(--doa-duration-move) var(--doa-ease),
-    color var(--doa-duration-move) var(--doa-ease);
 }
 
 * {
@@ -231,7 +238,7 @@ dl {
   position: absolute;
   top: -100px;
   left: var(--doa-gutter);
-  z-index: 20;
+  z-index: var(--doa-z-skip);
   padding: var(--doa-space-2) var(--doa-space-4);
   border-radius: var(--doa-radius-full);
   background: var(--doa-pop);
@@ -257,7 +264,7 @@ dl {
   align-items: center;
   justify-content: center;
   gap: var(--doa-space-2);
-  min-height: 2.75rem;
+  min-height: var(--doa-btn-h);
   padding: var(--doa-space-2) var(--doa-space-5);
   border: 0;
   border-radius: var(--doa-radius-full);
@@ -409,7 +416,7 @@ main > h1,
   font-size: clamp(2rem, 6vw, 2.75rem);
   line-height: 1.3;
   letter-spacing: -0.01em;
-  margin-block: var(--doa-space-6) 2.5rem;
+  margin-block: var(--doa-space-6) var(--doa-space-7);
 }
 
 section + section {
@@ -494,6 +501,30 @@ main {
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * 明暗を選び直したときは、前の色の写しから次の色の画面へ、透明度だけで移す (場所は動かさない)。
+ * site.ts が View Transitions を種類 theme で始める合図だけを出す。地・件の面・ヘッダーはそれぞれ色を持つので、
+ * 要素ごとに transition を付けると段違いに替わる。OS の設定で替わるときと、動きを減らす設定では移さない
+ */
+html:active-view-transition-type(theme)::view-transition-group(*) {
+  animation-duration: var(--doa-duration-move);
+  animation-timing-function: var(--doa-ease);
+}
+
+html:active-view-transition-type(theme)::view-transition-old(*) {
+  animation: fade-out var(--doa-duration-move) var(--doa-ease) both;
+}
+
+html:active-view-transition-type(theme)::view-transition-new(*) {
+  animation: fade-in var(--doa-duration-move) var(--doa-ease) both;
+}
+
 /*
  * 動きを減らす設定の端末では、全部止める。移り変わりは時間のトークンを 0 に、
  * 入ってくる動き・巻いて出る動きは外す (上の規則でも no-preference のときだけ付けている)。ファイルの最後に置く。
@@ -522,7 +553,7 @@ main {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--doa-z-header);
   padding-top: var(--doa-space-2);
   view-transition-name: site-header;
 }
@@ -604,7 +635,7 @@ main {
   padding: var(--doa-space-2) var(--doa-space-3);
   border-radius: var(--doa-radius-full);
   color: var(--doa-fg);
-  font-size: 0.9375rem;
+  font-size: var(--doa-text-base);
   line-height: 1.5;
   text-decoration: none;
   transition: background-color var(--doa-duration) var(--doa-ease);
@@ -720,7 +751,7 @@ main {
 /* ==== 足 (Layout.cshtml) ==== */
 /* ---- 足 ---- */
 .site-footer {
-  margin-top: 6rem;
+  margin-top: calc(2 * var(--doa-space-7));
   padding-block: var(--doa-space-6) var(--doa-space-6);
   color: var(--doa-muted);
   font-size: var(--doa-text-sm);
@@ -956,7 +987,7 @@ main {
 }
 
 .item p {
-  font-size: 0.9375rem;
+  font-size: var(--doa-text-sm);
 }
 
 /* 件の下に添えるリンク (ソース・PR)。控えた字を「・」でつなぐ */
@@ -976,7 +1007,7 @@ main {
 }
 
 .item.row > p:not(.links) {
-  font-size: 1rem;
+  font-size: var(--doa-text-base);
   line-height: 1.8;
 }
 
@@ -1136,7 +1167,7 @@ dl.facts dd {
 
 dl.facts dd ul {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: var(--doa-space-5);
 }
 
 dl.facts dd li {
@@ -1149,7 +1180,7 @@ dl.facts dd li {
   }
 
   dl.facts dt {
-    padding-top: 0.15rem;
+    padding-top: 0.125rem;
   }
 
   dl.facts dd {
@@ -1216,7 +1247,7 @@ dl.facts dd li {
 
 .timeline .detail {
   margin-top: var(--doa-space-1);
-  font-size: 0.9375rem;
+  font-size: var(--doa-text-sm);
 }
 
 @media (min-width: 640px) {
@@ -1225,7 +1256,7 @@ dl.facts dd li {
   }
 
   .timeline .period {
-    padding-top: 0.15rem;
+    padding-top: 0.125rem;
   }
 }
 
@@ -1242,5 +1273,5 @@ dl.facts dd li {
 }
 
 .policy ul.body {
-  padding-left: 1.25rem;
+  padding-left: var(--doa-space-5);
 }

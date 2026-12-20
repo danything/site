@@ -71,8 +71,8 @@ p.facts {
    */
   content-visibility: auto;
   contain-intrinsic-block-size: auto 7rem;
-  margin: -0.5rem;
-  padding: 0.5rem;
+  margin: calc(-1 * var(--doa-space-2));
+  padding: var(--doa-space-2);
 }
 
 /* 下の節へ送るリンクの矢印は、乗せると少し下へ */
@@ -373,7 +373,7 @@ section > h2 {
 }
 
 .tile p {
-  font-size: 0.9375rem;
+  font-size: var(--doa-text-sm);
 }
 
 .tile h4 {
@@ -453,7 +453,7 @@ section > h2 {
 
 .chips li {
   margin: 0;
-  padding: 0.15rem 0.65rem;
+  padding: 0.125rem var(--doa-space-3);
   border-radius: var(--doa-radius-full);
   background: var(--doa-subtle);
   color: var(--doa-muted);
@@ -481,7 +481,7 @@ section > h2 {
 /* 受託開発: 端末にデプロイのログが 1 行ずつ出て、終わると消えてまた出る。端末はテーマにかかわらず暗い (見せるための見本なので、色と縁は決まりの例外) */
 .term {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.125rem;
   margin-block: var(--doa-space-3) 0;
   padding: var(--doa-space-4);
   border-radius: var(--doa-radius-lg);
@@ -542,7 +542,7 @@ section > h2 {
 /* サイト制作: 小さな窓に、ページの塊が上から順に組み上がる */
 .wire {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--doa-space-2);
   margin-top: auto;
   padding: var(--doa-space-3);
   border-radius: var(--doa-radius-lg);
@@ -553,7 +553,7 @@ section > h2 {
 .wire > span {
   display: block;
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--doa-radius-full);
   background: var(--doa-line-strong);
   transform-origin: left;
 }
@@ -661,8 +661,8 @@ section > h2 {
 }
 
 .sold {
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
+  padding: 0.125rem var(--doa-space-2);
+  border-radius: var(--doa-radius-full);
   background: color-mix(in srgb, var(--doa-err) 14%, transparent);
   color: var(--doa-err-text);
   font-size: var(--doa-text-xs);
@@ -714,7 +714,7 @@ section > h2 {
 /* 登録手続き: 車検証の項目が上から順に埋まる (値の上に面の色の覆いをかけ、右へ縮めて見せる) */
 .cert {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--doa-space-1);
   margin: var(--doa-space-2) 0 0;
   padding: var(--doa-space-3) var(--doa-space-4);
   border-radius: var(--doa-radius-lg);
@@ -747,7 +747,7 @@ section > h2 {
 .cert dd span::after {
   content: "";
   position: absolute;
-  inset: 0 -0.25rem;
+  inset: 0 calc(-1 * var(--doa-space-1));
   background: var(--doa-subtle);
   transform-origin: right;
   scale: 0 1;
@@ -1070,7 +1070,7 @@ section > h2 {
 
 .process p {
   color: var(--doa-muted);
-  font-size: 0.9375rem;
+  font-size: var(--doa-text-sm);
 }
 
 @media (min-width: 860px) {
