@@ -104,9 +104,12 @@ public sealed class Oidc(HttpClient http, CommentSettings settings, Auth auth)
         }
     }
 
-    /// <summary>このサイトの中のパス (/ で始まり、// や /\ で始まらない) か。ほかへは戻さない (開いたリダイレクトにしない)</summary>
+    /// <summary>
+    /// このサイトの中のパス (/ で始まり、// で始まらず、\ と制御文字を含まない) か。ほかへは戻さない (開いたリダイレクトにしない)。
+    /// ブラウザは URL のタブ・改行を落とし、\ を / と読むので、/\t/evil や /\evil もよそへ行ける
+    /// </summary>
     public static bool LocalPath(string? path) =>
-        path is ['/', ..] && !path.StartsWith("//", StringComparison.Ordinal) && !path.StartsWith("/\\", StringComparison.Ordinal);
+        path is ['/', ..] && !path.StartsWith("//", StringComparison.Ordinal) && !path.Contains('\\', StringComparison.Ordinal) && !path.Any(char.IsControl);
 
     /// <summary>IdP へ飛ばす URL。戻り先 (?return=) は記事のパスだけ</summary>
     public async Task<string> LoginUrl(HttpContext ctx)

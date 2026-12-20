@@ -102,9 +102,15 @@ public sealed class CommentApiTests
         Assert.Contains($"id=\"ysg-{root}\"", page);
         Assert.Contains("<strong>太字</strong>", page);
         Assert.DoesNotContain("<script>alert", page);
-        // 一覧のカードの数も変わる
-        var index = await http.GetStringAsync(new Uri("/blog/", UriKind.Relative), TestContext.CancellationToken);
-        Assert.Contains($"""<a href="/blog/{slug}/#comments">コメント 2 件</a>""", index);
+        // 一覧のカードの数も変わる (描き直しの途中に 2 件目が来ると、記事が先に 2 件になり一覧は次の描き直しで追いつく)
+        var card = $"""<a href="/blog/{slug}/#comments">コメント 2 件</a>""";
+        var index = "";
+        for (var i = 0; i < 50 && !index.Contains(card, StringComparison.Ordinal); i++)
+        {
+            if (i > 0) await Task.Delay(100, TestContext.CancellationToken);
+            index = await http.GetStringAsync(new Uri("/blog/", UriKind.Relative), TestContext.CancellationToken);
+        }
+        Assert.Contains(card, index);
     }
 
     [TestMethod]

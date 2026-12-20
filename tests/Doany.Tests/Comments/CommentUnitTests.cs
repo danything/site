@@ -221,6 +221,19 @@ public sealed class CommentUnitTests
     public void 承認待ちにするか(string moderation, string html, bool admin, string want) =>
         Assert.AreEqual(want, Spam.DecideStatus(html, admin, new CommentSettings { Moderation = moderation }));
 
+    [TestMethod]
+    [DataRow("/blog/a/#yosegaki-admin", true)]
+    [DataRow("/", true)]
+    [DataRow("//evil.example", false)]
+    [DataRow("/\\evil.example", false)]
+    [DataRow("/\t/evil.example", false)]
+    [DataRow("/\n/evil.example", false)]
+    [DataRow("/a\\b", false)]
+    [DataRow("https://evil.example/", false)]
+    [DataRow("", false)]
+    [DataRow(null, false)]
+    public void ログインの戻り先はこのサイトのパスだけ(string? path, bool want) => Assert.AreEqual(want, Oidc.LocalPath(path));
+
     sealed record Golden(string Md, string Html, int Links, string HtmlImages);
 
     static readonly Golden[] Cases = JsonSerializer.Deserialize<Golden[]>(

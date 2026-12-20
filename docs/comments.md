@@ -5,7 +5,7 @@
 - 一覧はサーバーが記事のページに描く (JavaScript が無くても読める)。書く・返信・いいね・直す・消す・通知の欄・管理者は `web/comments.ts`
 - 部品の形は `Pages/Blog/BlogComment.cshtml` と `BlogComments.cshtml` の `<template data-ysg>` に 1 つだけ書き、TS はそれを写す
 - 同じオリジンの `/api/comments` に fetch するだけ (CORS・外のスクリプトの CSP は無い)。GET・HEAD 以外は `Origin` がこのサイトのものだけ受ける
-- 管理者は Entra ID (OIDC。`/blog/comments/login` → `/blog/comments/callback`) でログインし、HttpOnly・SameSite=Strict の Cookie (`ysg_admin`) を持つ。入口は記事の URL に `#yosegaki-admin` を付けて開いたときだけ出る
+- 管理者は Entra ID (OIDC。`/blog/comments/login` → `/blog/comments/callback`) でログインし、HttpOnly・SameSite=Strict の Cookie (`ysg_admin`) を持つ。入口は記事の URL に `#yosegaki-admin` を付けて開いたときだけ出る。Cookie は署名と期限 (7 日) だけで、サーバーに状態は無い (ログアウトは Cookie を消すだけ。全部を無効にするなら `COMMENTS_SECRET` を替える)
 - DB は yosegaki と同じスキーマの SQLite。スレッドの鍵 (`https://doany.io/posts/<slug>/`)・訪問者のハッシュ・`localStorage` の鍵 (`yosegaki:*`) も同じなので、移した DB の「自分の」・既読がそのまま続く
 - yk.doany.io はどのパスも `https://doany.io/blog/` へ 301
 
