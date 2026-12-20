@@ -7,7 +7,12 @@
     "lint": "bun lint --no-script && bun fmt --no-script --check && biome lint *.css",
     "format": "bun lint --no-script --fix && bun fmt --no-script"
   },
+  "dependencies": {
+    "takumi-js": "2.23.2"
+  },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.11",
+    "@types/bun": "1.5.0",
+    "sharp": "0.35.6"
   }
 }

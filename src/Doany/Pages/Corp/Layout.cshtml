@@ -27,7 +27,12 @@
 {
 <link rel="stylesheet" href="@p.Asset(css)">
 }
-<script type="module" src="@p.Asset("site.js")"></script></head>
+<script type="module" src="@p.Asset("site.js")"></script>
+@foreach (var js in Model.Scripts ?? [])
+{
+<script type="module" src="@p.Asset(js)"></script>
+}
+</head>
 <body>
 <a class="skip" href="#main">@t.SkipToContent</a>
 <header class="site-header"><nav class="bar wrap" aria-label="@t.Nav.Label">
@@ -38,8 +43,9 @@
 	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
 <li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
 }
-<li><a class="nav-link" href="@Site.Blog" data-label="@t.Nav.Blog">@t.Nav.Blog</a></li>
-<li><a class="nav-link" href="@Langs.LocaleUrl(current, other)" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
+@{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
+<li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link" href="@(Model.Head?.Langs is { } langs && !langs.Contains(other) ? Langs.LocaleUrl(Site.Blog, other) : Langs.LocaleUrl(current == "/404/" ? "/" : current, other))" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
 @*
 	明暗の切り替え。押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る (site.js)。
 	初めは OS に合わせるで描いておく。アイコンは Lucide (ISC) の sun-moon・sun・moon
@@ -57,7 +63,7 @@
 <footer class="site-footer wrap">
 <ul aria-label="@t.Footer.Social">
 <li><a href="mailto:@Site.Email">@Site.Email</a></li>
-<li><a href="@Site.Blog">@t.Footer.Blog</a></li>
+<li><a href="@p.L(Site.Blog)">@t.Footer.Blog</a></li>
 <li><a href="@Site.GitHubOrg.Url">GitHub (@Site.GitHubOrg.Name)</a></li>
 @foreach (var s in Site.Social)
 {

@@ -1,8 +1,8 @@
 # 公開経路。**Cilium Gateway (danything/gitops の bootstrap/gateway/) に付ける HTTPRoute。**
 # 証明書は Gateway 側のリスナーに cert-manager がワイルドカードで発行したものが付いているので、
 # ここでは指定しない。
-# doany.io (apex) はもとはブログ (danything/blog) で、ブログは b.doany.io へ移った。
-# 旧ブログの URL はアプリ (src/Doany/Corp/CorpSite.cs) が b.doany.io へ 301 で送る。
+# ブログは doany.io/blog/ (src/Doany/Blog/)。旧ブログ (b.doany.io と、それより前の doany.io 直下) の URL は
+# アプリ (src/Doany/Blog/Legacy.cs) が 1 回の 301 で /blog/ の下へ送る
 # /.well-known/matrix/* は danything/gitops の deploy/matrix/httproute.yaml (より長い一致) が Matrix へ向けるので、ここには来ない
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

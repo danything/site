@@ -1,0 +1,22 @@
+@inherits RazorSlice<BlogNavModel>
+@* ブログのページの頭: 記事・アーカイブ・プロフィールの切り替えと、検索の欄 (JS なしで /blog/search/?q= へ送る) *@
+@{
+	var p = Model.Page;
+	var t = Model.T;
+	var here = p.BasePath;
+	(string Path, string Label)[] links = [("/blog/", t.Posts), ("/blog/archive/", t.Archive), ("/blog/about/", t.About)];
+}
+<nav class="blog-nav" aria-label="@t.Name">
+<ul>
+@foreach (var l in links)
+{
+<li><a href="@p.L(l.Path)" aria-current="@(here == l.Path ? "page" : null)">@l.Label</a></li>
+}
+<li><a href="@p.L("/blog/rss.xml")">RSS</a></li>
+</ul>
+<form class="blog-search" role="search" action="@p.L("/blog/search/")" method="get">
+<label class="visually-hidden" for="blog-q">@t.SearchLabel</label>
+<input id="blog-q" type="search" name="q" value="@Model.Query" placeholder="@t.SearchLabel" maxlength="100" enterkeyhint="search">
+<button type="submit">@t.Search</button>
+</form>
+</nav>

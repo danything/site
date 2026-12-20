@@ -23,7 +23,8 @@ public static class Site
     public const string Name = "Doa";
     public const string Origin = "https://doany.io";
     public const string Email = "info@doany.io";
-    public const string Blog = "https://b.doany.io";
+    /// <summary>ブログのトップ (言語の部分を除いたパス)</summary>
+    public const string Blog = "/blog/";
     public const string OgImage = "/static/images/og.png";
     /// <summary>古物商許可 (表記はこのまま出す)</summary>
     public const string KobutsuNumber = "第481012400049号";

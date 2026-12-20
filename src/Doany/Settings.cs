@@ -15,10 +15,20 @@ public sealed record Settings
     /// <summary>外へ出る HTTP (Turnstile・Twenty・webhook)。テストは差し替える</summary>
     public HttpMessageHandler? Handler { get; init; }
     public TimeProvider Time { get; init; } = TimeProvider.System;
+    /// <summary>ブログの記事 (リポジトリ直下の blog/。イメージでは実行ファイルの隣)</summary>
+    public string BlogRoot { get; init; } = Path.Combine(AppContext.BaseDirectory, "blog");
+    /// <summary>下書きを見る鍵 (BLOG_PREVIEW_TOKEN)。無ければ下書きは見られない</summary>
+    public string? BlogPreviewToken { get; init; }
+    /// <summary>GitHub カードの数字を取るトークン (BLOG_GITHUB_TOKEN。権限なし。無ければ IP ごとの 60 回/時)</summary>
+    public string? BlogGitHubToken { get; init; }
+    /// <summary>コメントの数を聞く yosegaki (BLOG_COMMENTS_URL。既定 https://yk.doany.io)</summary>
+    public string BlogCommentsUrl { get; init; } = "https://yk.doany.io";
+    /// <summary>コメントの数と GitHub カードを裏で取り直す (テストは止める)</summary>
+    public bool BlogRefresh { get; init; } = true;
 
     /// <summary>
     /// PORT・CONTACT_WEBHOOK_URL・TWENTY_API_KEY (無ければ Twenty を使わない)・TWENTY_URL (既定 https://t.doany.io)・
-    /// TWENTY_ASSIGNEE_ID (タスクの担当。任意)・TURNSTILE_SECRET・TURNSTILE_SITE_KEY
+    /// TWENTY_ASSIGNEE_ID (タスクの担当。任意)・TURNSTILE_SECRET・TURNSTILE_SITE_KEY・BLOG_PREVIEW_TOKEN・BLOG_GITHUB_TOKEN・BLOG_COMMENTS_URL
     /// </summary>
     public static Settings FromEnvironment(Func<string, string?> env)
     {
@@ -26,6 +36,9 @@ public sealed record Settings
         var settings = new Settings
         {
             Urls = $"http://0.0.0.0:{Get("PORT") ?? "8080"}",
+            BlogPreviewToken = Get("BLOG_PREVIEW_TOKEN"),
+            BlogGitHubToken = Get("BLOG_GITHUB_TOKEN"),
+            BlogCommentsUrl = Get("BLOG_COMMENTS_URL") ?? "https://yk.doany.io",
             Contact = new(
                 Get("CONTACT_WEBHOOK_URL"),
                 Get("TWENTY_API_KEY") is { } key ? new(Get("TWENTY_URL") ?? "https://t.doany.io", key, Get("TWENTY_ASSIGNEE_ID")) : null,

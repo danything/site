@@ -16,6 +16,9 @@ public static class Langs
     public static string StripLang(string path) =>
         path == "/en" || path.StartsWith("/en/", StringComparison.Ordinal) ? path[3..] is "" ? "/" : path[3..] : path;
 
+    /// <summary>パスの言語 (/en/ 以下なら英語)</summary>
+    public static Lang FromPath(string path) => path == "/en" || path.StartsWith("/en/", StringComparison.Ordinal) ? Lang.En : Lang.Ja;
+
     /// <summary>言語の切り替えが置く Cookie の名前。値は "ja" か "en"</summary>
     public const string Cookie = "lang";
 

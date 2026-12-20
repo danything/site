@@ -10,11 +10,19 @@
 <meta name="robots" content="noindex">
 }
 <link rel="canonical" href="@Model.Canonical">
-@foreach (var lang in Langs.All)
+@if (Model.Available.Count > 1)
+{
+@foreach (var lang in Model.Available)
 {
 <link rel="alternate" hreflang="@lang.Code()" href="@Model.Alternate(lang)">
 }
-<link rel="alternate" hreflang="x-default" href="@Model.Alternate(Lang.Ja)"><meta property="og:site_name" content="@Model.SiteName"><meta property="og:locale" content="@(Model.Lang == Lang.En ? "en_US" : "ja_JP")"><meta property="og:type" content="website"><meta property="og:url" content="@Model.Canonical"><meta property="og:title" content="@Model.Title"><meta property="og:description" content="@Model.Description"><meta property="og:image" content="@(Model.Origin + Model.OgImage)"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><script>
+<link rel="alternate" hreflang="x-default" href="@Model.Alternate(Lang.Ja)">
+}
+@if (Model.Feed is { } feed)
+{
+<link rel="alternate" type="application/rss+xml" title="@Model.SiteName" href="@(Model.Origin + feed)">
+}
+<meta property="og:site_name" content="@Model.SiteName"><meta property="og:locale" content="@(Model.Lang == Lang.En ? "en_US" : "ja_JP")"><meta property="og:type" content="@Model.OgType"><meta property="og:url" content="@Model.Canonical"><meta property="og:title" content="@Model.Title"><meta property="og:description" content="@Model.Description"><meta property="og:image" content="@(Model.Origin + Model.OgImage)"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><script>
 {
 	const apply = () => {
 		try {

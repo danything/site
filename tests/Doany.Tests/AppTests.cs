@@ -85,6 +85,7 @@ public sealed partial class AppTests
             WebRoot = WebRoot,
             Handler = fake,
             Contact = env ?? new(WebhookUrl, null, "secret"),
+            BlogRefresh = false,
         });
         await app.StartAsync(TestContext.CancellationToken);
         apps.Add(app);
@@ -395,9 +396,6 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
-    [DataRow("/posts/renewal/?utm=x", "https://b.doany.io/posts/renewal/?utm=x")]
-    [DataRow("/about/", "https://b.doany.io/about/")]
-    [DataRow("/%E3%81%82/", "https://b.doany.io/%E3%81%82/")]
     [DataRow("/contact", "/contact/")]
     [DataRow("/works?a=1", "/works/?a=1")]
     [DataRow("/en", "/en/")]

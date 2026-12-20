@@ -1,0 +1,101 @@
+using System.Text.RegularExpressions;
+
+namespace Doany.Blog;
+
+/// <summary>旧 URL の行き先。Location は https://doany.io からの絶対 URL (Gone なら 410)</summary>
+public sealed record LegacyResult(string? Location)
+{
+    public bool Gone => Location is null;
+}
+
+/// <summary>
+/// 旧ブログの URL (b.doany.io・ブログが doany.io にあったころ・旧 Next.js 版) を、1 回で新 URL へ送る (docs/blog.md の「転送」)。
+/// 行き先のページが無いもの (知らない slug) は送らない (null。呼ぶ側で 404)
+/// </summary>
+public static partial class Legacy
+{
+    public const string OldHost = "b.doany.io";
+
+    /// <summary>意図して消した記事。旧 URL でも新 URL でも 410</summary>
+    public static readonly HashSet<string> Gone = new(StringComparer.Ordinal)
+    {
+        "wpdevenv", "hhvmlaravel", "wpgit", "ec-ajax", "paypalmeetup", "doodcron", "zabbixifttt", "mstdn", "bbdhdeploy",
+        "dockerzabbix", "kadouhyou", "worklog-from-logs", "slack-search-read", "ubuntulxdnet", "op25b",
+    };
+
+    [GeneratedRegex(@"^/og/(en/)?([a-z0-9-]+)\.png$")]
+    private static partial Regex Og();
+
+    /// <param name="oldHost">b.doany.io で受けたか (false は doany.io)</param>
+    /// <param name="path">リクエストのパス (デコード前)</param>
+    /// <param name="query">"?a=b" か ""</param>
+    /// <param name="exists">新しい記事があるか (日本語・英語どちらでも)</param>
+    public static LegacyResult? Resolve(bool oldHost, string path, string query, Func<string, Lang, bool> exists)
+    {
+        if (Og().Match(path) is { Success: true } og)
+            return exists(og.Groups[2].Value, og.Groups[1].Success ? Lang.En : Lang.Ja) ? To(oldHost, path, $"/blog{path}", query) : null;
+        if (oldHost && path.StartsWith("/static/", StringComparison.Ordinal)) return To(oldHost, path, path, query);
+
+        var t = path.Length > 1 ? path.TrimEnd('/') : path;
+        var lang = Lang.Ja;
+        if (t == "/en" || t.StartsWith("/en/", StringComparison.Ordinal))
+        {
+            lang = Lang.En;
+            t = t[3..];
+        }
+        string L(string p) => Langs.LocaleUrl(p, lang);
+        var parts = t.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        // 一覧 (トップ・ページ送り)。doany.io の / と /en/ は corp のトップなので、トップだけ b.doany.io に限る
+        if (parts.Length == 0)
+            return oldHost ? To(oldHost, path, L("/blog/"), query) : null;
+        if (parts.Length == 1 && parts[0].All(char.IsAsciiDigit))
+            return To(oldHost, path, L("/blog/"), query);
+        switch (parts)
+        {
+            case ["blog"]:
+            case ["blog", "page", var n] when n.All(char.IsAsciiDigit):
+                return To(oldHost, path, L("/blog/"), query);
+            case ["posts" or "blog", "hello"]:
+                return To(oldHost, path, L("/blog/renewal/"), query);
+            case ["posts" or "blog", var slug]:
+                if (Gone.Contains(slug)) return new(null);
+                if (exists(slug, lang)) return To(oldHost, path, L($"/blog/{slug}/"), query);
+                // b.doany.io の /blog/archive/・/blog/rss.xml など、新しい所と同じパス
+                return oldHost && parts[0] == "blog" ? To(oldHost, path, Slash(path), query) : null;
+            case ["archive" or "tags"]:
+                return To(oldHost, path, L("/blog/archive/"), query);
+            case ["tags", var tag]:
+                return To(oldHost, path, L("/blog/archive/") + "?tag=" + Uri.EscapeDataString(Uri.UnescapeDataString(tag)), query);
+            case ["about" or "projects"]:
+                return To(oldHost, path, L("/blog/about/"), query);
+            case ["rss.xml" or "feed.xml"]:
+                return To(oldHost, path, L("/blog/rss.xml"), query);
+            case ["blog", ..] when oldHost:
+                // b.doany.io の /blog/og/… など、新しい所と同じパス
+                return To(oldHost, path, Slash(path), query);
+        }
+        return null;
+    }
+
+    /// <summary>ページのパス (最後の部分に拡張子が無い) なら末尾に / を足す (新しい所でもう 1 回転送されないように)</summary>
+    static string Slash(string path) =>
+        path.EndsWith('/') || path[(path.LastIndexOf('/') + 1)..].Contains('.') ? path : path + "/";
+
+    /// <summary>
+    /// 新 URL へ。今の corp が知らないパスを b.doany.io の同じパスへ期限なしの 301 で送っているので、
+    /// b.doany.io からの転送には全部 ?from=b を付け、ブラウザに残った今の corp・旧 Caddy の 301 と別の URL にする (ループを避ける)
+    /// </summary>
+    static LegacyResult To(bool oldHost, string from, string target, string query)
+    {
+        var q = query;
+        var hash = target.IndexOf('?', StringComparison.Ordinal);
+        if (hash >= 0)
+        {
+            q = target[hash..] + (query.Length > 1 ? "&" + query[1..] : "");
+            target = target[..hash];
+        }
+        if (oldHost) q = q.Length > 1 ? q + "&from=b" : "?from=b";
+        return new("https://doany.io" + target + q);
+    }
+}

@@ -1,0 +1,13 @@
+@inherits RazorSlice<NotFoundModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 見つからない (404) と、消した記事 (410)。言語はパスで決める *@
+@functions {
+	bool En => Model.Page.Lang == Lang.En;
+	string Title => Model.Gone ? (En ? "This page has been removed" : "このページは削除しました") : (En ? "Page not found" : "ページが見つかりませんでした");
+	public LayoutModel LayoutModel => new(Model.Page, Title, NoIndex: true);
+}
+<section class="not-found">
+<h1>@Title</h1>
+<p class="muted">@(Model.Gone ? (En ? "The post was removed on purpose and will not come back." : "この記事は意図して削除しました。") : (En ? "The address may be wrong, or the page may have moved." : "アドレスが違うか、ページが移ったかもしれません。"))</p>
+<p><a href="@Model.Page.L("/")">@(En ? "Home" : "トップへ")</a> · <a href="@Model.Page.L(Site.Blog)">@(En ? "Blog" : "ブログ")</a></p>
+</section>

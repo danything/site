@@ -1,0 +1,204 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace Doany.Tests;
+
+/// <summary>ブログ (/blog/) と旧 URL の転送 (docs/blog.md)。記事はリポジトリの blog/ を読む</summary>
+public sealed partial class AppTests
+{
+    const string OldHost = "b.doany.io";
+
+    /// <summary>旧 URL の一覧: b.doany.io のサイトマップ (2026-12) と Caddyfile の転送・410、doany.io の旧パス</summary>
+    static readonly string[] OldUrls =
+    [
+        "/", "/2/", "/about/", "/archive/", "/en/", "/en/2/", "/en/about/", "/en/archive/",
+        .. new[] { "audi-coding", "guiubuntunet", "hlsrate", "mstripe", "ntg-ssd", "number", "oss-transfer", "rdsecsdump", "renewal", "svelte-bun-sqlite", "truck" }
+            .SelectMany(s => new[] { $"/posts/{s}/", $"/en/posts/{s}/", $"/posts/{s}", $"/blog/{s}", $"/og/{s}.png", $"/og/en/{s}.png" }),
+        "/rss.xml", "/en/rss.xml", "/feed.xml", "/posts/hello/", "/posts/hello", "/blog/hello", "/projects", "/projects/", "/tags", "/tags/", "/tags/Astro", "/tags/%E8%BB%8A", "/blog/archive", "/en/blog/about", "/static/images/x-card.png", "/static/images/avatar.jpg",
+        "/blog", "/blog/", "/blog/page/2", "/posts/wpdevenv/", "/en/posts/wpdevenv/", "/blog/wpdevenv", "/archive/?tag=Astro", "/posts/renewal/?utm_source=x",
+    ];
+
+    Task<HttpResponseMessage> GetOld(HttpClient http, string path) => Get(http, path, ("Host", OldHost));
+
+    /// <summary>転送先 (https://doany.io/...) を手元のアプリで開く</summary>
+    async Task<HttpResponseMessage> Follow(HttpClient http, Uri location)
+    {
+        Assert.AreEqual("https://doany.io", location.GetLeftPart(UriPartial.Authority));
+        return await Get(http, location.PathAndQuery);
+    }
+
+    [TestMethod]
+    public async Task 旧ブログのURLは1回の転送で200か410に着く()
+    {
+        using var http = await Start();
+        foreach (var url in OldUrls)
+        {
+            using var res = await GetOld(http, url);
+            if (res.StatusCode == HttpStatusCode.Gone) continue;
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, res.StatusCode, url);
+            var location = res.Headers.Location!;
+            Assert.Contains("from=b", location.Query, url);
+            using var next = await Follow(http, location);
+            Assert.IsTrue(next.StatusCode is HttpStatusCode.OK or HttpStatusCode.Gone, $"{url} → {location} → {(int)next.StatusCode}");
+        }
+    }
+
+    [TestMethod]
+    [DataRow("/", "https://doany.io/blog/?from=b")]
+    [DataRow("/en/2/", "https://doany.io/en/blog/?from=b")]
+    [DataRow("/posts/renewal", "https://doany.io/blog/renewal/?from=b")]
+    [DataRow("/en/posts/renewal/?utm=x", "https://doany.io/en/blog/renewal/?utm=x&from=b")]
+    [DataRow("/tags/Astro", "https://doany.io/blog/archive/?tag=Astro&from=b")]
+    [DataRow("/og/en/renewal.png", "https://doany.io/blog/og/en/renewal.png?from=b")]
+    [DataRow("/tags/%E8%BB%8A", "https://doany.io/blog/archive/?tag=%E8%BB%8A&from=b")]
+    [DataRow("/blog/renewal/", "https://doany.io/blog/renewal/?from=b")]
+    [DataRow("/blog/archive", "https://doany.io/blog/archive/?from=b")]
+    [DataRow("/tags/a%26b", "https://doany.io/blog/archive/?tag=a%26b&from=b")]
+    [DataRow("/static/images/og.png", "https://doany.io/static/images/og.png?from=b")]
+    public async Task 旧ブログの転送先(string path, string location)
+    {
+        using var http = await Start();
+        using var res = await GetOld(http, path);
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, res.StatusCode);
+        Assert.AreEqual(location, res.Headers.Location!.OriginalString);
+    }
+
+    [TestMethod]
+    [DataRow("/posts/renewal/?utm=x", "https://doany.io/blog/renewal/?utm=x")]
+    [DataRow("/en/posts/renewal/", "https://doany.io/en/blog/renewal/")]
+    [DataRow("/about/", "https://doany.io/blog/about/")]
+    [DataRow("/blog/renewal", "/blog/renewal/")]
+    [DataRow("/2/", "https://doany.io/blog/")]
+    [DataRow("/blog/search", "/blog/search/")]
+    public async Task 旧パスはdoanyioでも1回で着く(string path, string location)
+    {
+        using var http = await Start();
+        using var res = await Get(http, path);
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, res.StatusCode);
+        Assert.AreEqual(location, res.Headers.Location!.OriginalString);
+        using var next = await Get(http, new Uri(new Uri("https://doany.io"), location).PathAndQuery);
+        Assert.AreEqual(HttpStatusCode.OK, next.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task 折りたたみの後の行番号は続きから()
+    {
+        using var http = await Start();
+        using var res = await Get(http, "/blog/audi-coding/");
+        var html = await Text(res);
+        Assert.Contains("<details class=\"code-fold\"><summary>11 行を折りたたみ</summary><pre tabindex=\"0\" style=\"counter-set:line 5\">", html);
+        Assert.Contains("</details><pre tabindex=\"0\" style=\"counter-set:line 16\">", html);
+    }
+
+    [TestMethod]
+    public async Task 消した記事は410で知らないパスは404()
+    {
+        using var http = await Start();
+        using var gone = await Get(http, "/blog/wpdevenv/");
+        Assert.AreEqual(HttpStatusCode.Gone, gone.StatusCode);
+        Assert.Contains("noindex", await Text(gone));
+        using var missing = await Get(http, "/%E3%81%82/");
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+        using var old = await GetOld(http, "/nope/");
+        Assert.AreEqual(HttpStatusCode.NotFound, old.StatusCode);
+        var oldHtml = await Text(old);
+        Assert.Contains("href=\"https://doany.io/assets/", oldHtml);
+        Assert.Contains("href=\"#main\"", oldHtml);
+        Assert.DoesNotContain("<script", oldHtml);
+        Assert.Contains("<script", await Text(missing));
+        Assert.Contains("href=\"/en/\" hreflang=\"en\"", await Text(missing));
+        using var oldGone = await GetOld(http, "/posts/wpdevenv/");
+        Assert.AreEqual(HttpStatusCode.Gone, oldGone.StatusCode);
+        Assert.Contains("href=\"https://doany.io/assets/", await Text(oldGone));
+    }
+
+    [TestMethod]
+    public async Task 旧ホストはrobotsと旧URLのサイトマップを返す()
+    {
+        using var http = await Start();
+        using var robots = await GetOld(http, "/robots.txt");
+        Assert.AreEqual("User-agent: *\nAllow: /\n\nSitemap: https://b.doany.io/sitemap-index.xml\n", await Text(robots));
+        using var sitemap = await GetOld(http, "/sitemap-0.xml");
+        var xml = await Text(sitemap);
+        Assert.Contains("<loc>https://b.doany.io/posts/renewal/</loc>", xml);
+        Assert.Contains("<loc>https://b.doany.io/en/posts/renewal/</loc>", xml);
+        using var index = await GetOld(http, "/sitemap-index.xml");
+        Assert.Contains("https://b.doany.io/sitemap-0.xml", await Text(index));
+    }
+
+    [TestMethod]
+    public async Task 一覧と記事()
+    {
+        using var http = await Start();
+        var list = await Text(await Get(http, "/blog/"));
+        Assert.Contains("href=\"/blog/renewal/\"", list);
+        Assert.Contains("application/rss+xml", list);
+        var post = await Text(await Get(http, "/blog/renewal/"));
+        Assert.Contains("<link rel=\"canonical\" href=\"https://doany.io/blog/renewal/\"", post);
+        Assert.Contains("hreflang=\"en\" href=\"https://doany.io/en/blog/renewal/\"", post);
+        Assert.Contains("\"@type\":\"BlogPosting\"", post);
+        Assert.Contains("data-page=\"https://doany.io/posts/renewal/\"", post);
+        Assert.Contains("class=\"code", post);
+        Assert.Contains("class=\"toc\"", post);
+        var en = await Text(await Get(http, "/en/blog/renewal/"));
+        Assert.Contains("data-page=\"https://doany.io/en/posts/renewal/\"", en);
+        Assert.Contains("hreflang=\"ja\"", en);
+    }
+
+    [TestMethod]
+    public async Task アーカイブはタグとカテゴリで絞る()
+    {
+        using var http = await Start();
+        var all = await Text(await Get(http, "/blog/archive/"));
+        var tag = Regex.Match(all, "\\?tag=([^\"]+)\"").Groups[1].Value;
+        Assert.IsNotEmpty(tag);
+        using var res = await Get(http, "/blog/archive/?tag=" + tag);
+        Assert.AreEqual(HttpStatusCode.OK, res.StatusCode);
+        var filtered = await Text(res);
+        Assert.IsLessThan(Regex.Count(all, "<li><time"), Regex.Count(filtered, "<li><time") + 1);
+        Assert.Contains("aria-current=\"page\">#", filtered);
+    }
+
+    [TestMethod]
+    public async Task 検索はサーバーで探す()
+    {
+        using var http = await Start();
+        using var res = await Get(http, "/blog/search/?q=Astro");
+        Assert.AreEqual(HttpStatusCode.OK, res.StatusCode);
+        var html = await Text(res);
+        Assert.Contains("noindex", html);
+        Assert.Contains("<mark>", html);
+        Assert.Contains("href=\"/blog/renewal/\"", html);
+        var none = await Text(await Get(http, "/blog/search/?q=zzzzzzzz"));
+        Assert.DoesNotContain("class=\"post-card\"", none);
+    }
+
+    [TestMethod]
+    public async Task RSSとサイトマップ()
+    {
+        using var http = await Start();
+        var rss = XDocument.Parse(await Text(await Get(http, "/blog/rss.xml")));
+        var items = rss.Descendants("item").ToList();
+        Assert.IsNotEmpty(items);
+        var guid = items.Select(i => i.Element("guid")!).Single(g => g.Value == "https://b.doany.io/posts/renewal/");
+        Assert.AreEqual("false", guid.Attribute("isPermaLink")!.Value);
+        Assert.Contains("https://doany.io/blog/renewal/", items.Select(i => i.Element("link")!.Value));
+        var en = XDocument.Parse(await Text(await Get(http, "/en/blog/rss.xml")));
+        Assert.Contains("https://doany.io/en/blog/renewal/", en.Descendants("link").Select(l => l.Value));
+        var sitemap = await Text(await Get(http, "/sitemap-0.xml"));
+        Assert.Contains("<loc>https://doany.io/blog/renewal/</loc>", sitemap);
+        Assert.Contains("<loc>https://doany.io/blog/</loc>", sitemap);
+        Assert.Contains("<lastmod>", sitemap);
+    }
+
+    [TestMethod]
+    public async Task 同じものはETagで304()
+    {
+        using var http = await Start();
+        using var first = await Get(http, "/blog/renewal/");
+        var etag = first.Headers.ETag!.ToString();
+        using var second = await Get(http, "/blog/renewal/", ("If-None-Match", etag));
+        Assert.AreEqual(HttpStatusCode.NotModified, second.StatusCode);
+    }
+}

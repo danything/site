@@ -17,9 +17,20 @@
     <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.8.0" />
     <PackageReference Include="RazorSlices" Version="0.12.2" />
+    <PackageReference Include="TextMateSharp" Version="3.0.2" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Doany.Tests" />
+  </ItemGroup>
+  <!-- ブログの記事 (リポジトリ直下の blog/) を実行ファイルの隣の blog/ に置く -->
+  <ItemGroup>
+    <Content Include="../../blog/**/*.md" LinkBase="blog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- コードの色付けの文法とテーマ (Blog/Highlighter.cs)。Dockerfile が npm の tm-grammars・tm-themes から Blog/Grammars/ に置く -->
+  <ItemGroup>
+    <EmbeddedResource Include="Blog/Grammars/*.json" Exclude="Blog/Grammars/github-*.json" LogicalName="g.%(Filename).json" />
+    <EmbeddedResource Include="Blog/Grammars/github-*.json" LogicalName="t.%(Filename).json" />
   </ItemGroup>
 </Project>

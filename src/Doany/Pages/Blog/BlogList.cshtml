@@ -1,0 +1,18 @@
+@inherits RazorSlice<ListModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 記事の一覧 (/blog/・/en/blog/)。全部を新しい順に 1 ページで出す *@
+@functions {
+	public LayoutModel LayoutModel => new(Model.Page, Model.T.Name, Model.T.Description, Css: ["blog.css"],
+		Head: new(Feed: Model.Page.L("/blog/rss.xml")), Scripts: ["blog.js"]);
+}
+<header class="blog-head">
+<h1>@Model.T.Name</h1>
+<p class="muted">@Model.T.Subtitle</p>
+</header>
+@await RenderPartialAsync(BlogNav.Create(new(Model.Page, Model.T)))
+<div class="post-list">
+@foreach (var card in Model.Cards)
+{
+@await RenderPartialAsync(BlogCard.Create(new(Model.Page, Model.T, card)))
+}
+</div>

@@ -5,4 +5,8 @@
 /src/Doany/wwwroot/assets/site.*
 /src/Doany/wwwroot/assets/home.css
 /src/Doany/wwwroot/assets/contact.css
+/src/Doany/wwwroot/assets/blog.*
+# Dockerfile が npm の配布物から置く (コードの色付けの文法とテーマ)
+/src/Doany/Blog/Grammars/
 /web/node_modules/
+/web/out/
