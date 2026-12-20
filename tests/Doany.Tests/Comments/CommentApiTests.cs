@@ -35,7 +35,7 @@ public sealed class CommentApiTests
                 Directory.Delete(dir, recursive: true);
                 return;
             }
-            catch (IOException) when (i < 50)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && i < 50)
             {
                 await Task.Delay(100, TestContext.CancellationToken);
             }

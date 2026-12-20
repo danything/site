@@ -285,8 +285,11 @@ a.ysg-name:hover {
   cursor: pointer;
 }
 .ysg-act:hover:not(:disabled) {
-  color: inherit;
   background: var(--_surface);
+}
+/* いいね済み・承認は色を保つ */
+.ysg-act:hover:not(:disabled, .ysg-liked, .ysg-act-approve) {
+  color: inherit;
 }
 .ysg-act:disabled {
   cursor: default;
