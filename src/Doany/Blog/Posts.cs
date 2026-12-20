@@ -106,10 +106,11 @@ public sealed class Posts
         var (head, body) = Frontmatter.Split(raw);
         var title = head["title"] ?? throw new FormatException("title が無い");
         var rendered = markdown.Render(body, lang);
+        var image = head["image"] is { Length: > 0 } i ? i : null;
         return new(slug, lang, title, Date(head["published"]) ?? throw new FormatException("published が無い"), Date(head["updated"]),
-            head["draft"] == "true", head["description"] ?? "", head["image"] is { Length: > 0 } image ? image : null,
+            head["draft"] == "true", head["description"] ?? "", image,
             head.List("tags"), head["category"] is { Length: > 0 } c ? c : null, head["sourceHash"], rendered, Words.Count(rendered.Text),
-            head["image"] is { Length: > 0 } src ? markdown.Images.Get(src) : null);
+            image is null ? null : markdown.Images.Get(image));
     }
 
     static DateOnly? Date(string? s) => string.IsNullOrEmpty(s) ? null : DateOnly.ParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture);
