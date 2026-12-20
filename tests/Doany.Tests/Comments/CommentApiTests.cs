@@ -26,8 +26,20 @@ public sealed class CommentApiTests
     public async Task Stop()
     {
         if (app is not null) await app.DisposeAsync();
-        SqliteConnection.ClearAllPools();
-        Directory.Delete(dir, recursive: true);
+        // 裏の描き直し (BlogSite.CommentsChanged) が止めた後も DB を開いていることがあるので、消せるまで待つ
+        for (var i = 0; ; i++)
+        {
+            SqliteConnection.ClearAllPools();
+            try
+            {
+                Directory.Delete(dir, recursive: true);
+                return;
+            }
+            catch (IOException) when (i < 50)
+            {
+                await Task.Delay(100, TestContext.CancellationToken);
+            }
+        }
     }
 
     async Task<HttpClient> Start(string moderation = "none")
