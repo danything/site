@@ -61,9 +61,13 @@ for (const button of document.querySelectorAll<HTMLElement>(
       if (next === "auto") delete document.documentElement.dataset.theme;
       else document.documentElement.dataset.theme = next;
     };
-    /* 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite ではすぐ替える */
+    /*
+     * 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite、
+     * 種類 (types) を知らないブラウザ (CSS の :active-view-transition-type も効かない) ではすぐ替える
+     */
     if (
-      document.startViewTransition &&
+      "ViewTransition" in window &&
+      "types" in ViewTransition.prototype &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches &&
       !("lite" in document.documentElement.dataset)
     )
