@@ -1,0 +1,13 @@
+{
+  "name": "site-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "lint": "bun lint --no-script && bun fmt --no-script --check && biome lint *.css",
+    "format": "bun lint --no-script --fix && bun fmt --no-script"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
+  }
+}

@@ -1,6 +1,7 @@
 name: Check
 
-# PR で整形と analyzer (dotnet format)・テスト (Dockerfile の test の段) を通す。イメージのビルドは docker.yml
+# PR で画面の TS・CSS の検査 (bun lint・bun fmt・Biome の CSS の lint・bun check)、.NET の整形と analyzer (dotnet format)、
+# テスト (Dockerfile の test の段) を通す。イメージのビルドは docker.yml
 on:
   pull_request:
     branches: [main]
@@ -14,10 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: web/package.json
+      - run: bun install --frozen-lockfile
+        working-directory: web
+      - run: bun run lint
+        working-directory: web
+      - run: bun check site.ts
+        working-directory: web
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       # 直さず、差分があれば落とす
       - run: dotnet format Doany.slnx --verify-no-changes
-      # テストは Blades の CSS を置いた後で動かすので Docker の中で
+      # テストは Blades の CSS と web/ の出力を置いた後で動かすので Docker の中で
       - run: docker build --target test .

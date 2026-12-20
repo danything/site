@@ -1,4 +1,8 @@
 /**/bin/
 /**/obj/
-# Dockerfile が npm の配布物から置く
+# Dockerfile が npm の配布物と web/ (bun build) から置く
 /src/Doany/wwwroot/assets/blades*.css
+/src/Doany/wwwroot/assets/site.*
+/src/Doany/wwwroot/assets/home.css
+/src/Doany/wwwroot/assets/contact.css
+/web/node_modules/

@@ -4,7 +4,7 @@
 見た目は [Blades](https://blades.dev/) (Pico CSS の後継) の部品だけを読み、その上に denpa の [見た目の決まり](https://github.com/danything/denpa/blob/main/docs/design.md) (塗らない・層で浮かせる・動きは CSS だけ) を土台に当てている。
 トップは事業者サイトとして見せるため決まりから一歩出て、主の色の淡い光・大きさの違う件の並び (ベント)・件の中で動き続ける小さな見本・重なっていく自社サービスの画面・数え上がる数字・縁を光が回るお問い合わせのボタンを足している。
 どれも CSS だけで、動かすのは透明度と transform (と数字の @property) だけ。動き続けるもの (見本と縁の光) は、画面の外では `content-visibility: auto` で止め、
-ソフトウェアで描いている端末 (GPU が無い・ハードウェアアクセラレーションを切った) では`site.js` が見分けて `<html data-lite>` を付け、回さない
+ソフトウェアで描いている端末 (GPU が無い・ハードウェアアクセラレーションを切った) では`web/site.ts` が見分けて `<html data-lite>` を付け、回さない
 (そうした端末では合成まで CPU がやるので、見本 4 つが見えているだけで 1 コアの 2 割ほど使う)。
 ページの移り変わりは cross-document view transitions、巻いて出る件とヘッダーの浮き方は scroll-driven animations で、動きに JS は使わない。動きを減らす設定では全部止める。
 
@@ -24,7 +24,8 @@
 | `Corp/CorpSite.cs`           | 道 (配信・転送・言語の振り分け・サイトマップ・robots.txt)                                                                             |
 | `Corp/Contact.cs`            | 問い合わせ (`Twenty.cs`・`ContactMarkdown.cs`)                                                                                        |
 | `wwwroot/static/`            | そのままの URL で返すファイル (favicon・OG 画像)                                                                                       |
-| `wwwroot/assets/`            | CSS・JS・画像。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ。Blades の CSS は Dockerfile が npm の配布物から置く (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
+| `wwwroot/assets/`            | 画像と、Dockerfile が置く CSS・JS (`web/` を bun build で圧縮したものと、npm の配布物から取って圧縮した Blades の CSS)。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ (ハッシュはアプリが起動時に付ける) (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
+| `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`) と TypeScript (`site.ts`)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
 | `tests/Doany.Tests/`         | テスト (MSTest)                                                                                                                       |
 | `deploy/`                    | k8s のマニフェスト。Argo CD が同期する (`deploy/argocd.yaml`)                                                                         |
 
@@ -79,7 +80,7 @@ docker build -t site .
 docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... site
 ```
 
-http://localhost:8080 。整形は `dotnet format Doany.slnx` (CI は `--verify-no-changes` で確かめる)。
+http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bun run format` (CI は `--verify-no-changes`・`bun run lint`・`bun check site.ts` で確かめる)。
 
 ## デプロイ
 
