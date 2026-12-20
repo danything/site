@@ -120,7 +120,7 @@ public sealed partial class Assets
     {
         var hash = Base64Url.EncodeToString(SHA256.HashData(bytes))[..8];
         var dot = name.LastIndexOf('.');
-        var url = $"/_astro/{name[..dot]}.{hash}{name[dot..]}";
+        var url = $"/assets/{name[..dot]}.{hash}{name[dot..]}";
         urls[name] = url;
         byPath[url] = new(bytes, TypeOf(name), Cache.Immutable);
     }

@@ -11,7 +11,7 @@ namespace Doany.Blog;
 
 /// <summary>
 /// コードの色付け (TextMateSharp)。文法とテーマは shiki と同じ tm-grammars・tm-themes の JSON を埋め込む (Dockerfile が npm から取る)。
-/// 色は github-light・github-dark の組ごとのクラス (.c0 { color: light-dark(明, 暗) }) にし、CSS は <see cref="Css"/> で出す。
+/// 色は github-light-default・github-dark-default (旧版より注釈の文字が読みやすい) の組ごとのクラス (.c0 { color: light-dark(明, 暗) }) にし、CSS は <see cref="Css"/> で出す。
 /// 起動時に 1 つのスレッドで使う
 /// </summary>
 public sealed class Highlighter
@@ -46,7 +46,7 @@ public sealed class Highlighter
     public Highlighter()
     {
         light = registry.GetTheme();
-        dark = Theme.CreateFromRawTheme(Options.Theme("github-dark"), new Options());
+        dark = Theme.CreateFromRawTheme(Options.Theme("github-dark-default"), new Options());
     }
 
     public static bool Knows(string lang) => Scopes.ContainsKey(lang) || Plain.Contains(lang);
@@ -218,8 +218,12 @@ public sealed class Highlighter
 
         public static IRawTheme Theme(string name)
         {
+            // 画面の色 (colors) は使わない。*-default のテーマには配列の値があり、TextMateSharp が読めないので外す
             using var r = Open($"t.{name}.json");
-            return ThemeReader.ReadThemeSync(r);
+            var json = System.Text.Json.Nodes.JsonNode.Parse(r.ReadToEnd())!.AsObject();
+            json.Remove("colors");
+            using var s = new StreamReader(new MemoryStream(Encoding.UTF8.GetBytes(json.ToJsonString())));
+            return ThemeReader.ReadThemeSync(s);
         }
 
         public IRawGrammar GetGrammar(string scopeName)
@@ -230,7 +234,7 @@ public sealed class Highlighter
             return GrammarReader.ReadGrammarSync(r);
         }
 
-        public IRawTheme GetDefaultTheme() => Theme("github-light");
+        public IRawTheme GetDefaultTheme() => Theme("github-light-default");
         public IRawTheme GetTheme(string scopeName) => null!;
         public ICollection<string> GetInjections(string scopeName) => null!;
     }

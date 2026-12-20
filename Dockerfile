@@ -50,7 +50,7 @@ COPY blog/ ./blog/
 RUN mkdir /tmp/g /tmp/t && tar xzf /tmp/tm-grammars.tgz -C /tmp/g && tar xzf /tmp/tm-themes.tgz -C /tmp/t \
  && d=/src/src/Doany/Blog/Grammars && mkdir -p "$d" \
  && for g in css docker html javascript json shellscript typescript yaml; do cp "/tmp/g/package/grammars/$g.json" "$d/"; done \
- && cp /tmp/t/package/themes/github-light.json /tmp/t/package/themes/github-dark.json "$d/" \
+ && cp /tmp/t/package/themes/github-light-default.json /tmp/t/package/themes/github-dark-default.json "$d/" \
  && mkdir -p /out/licenses/tm-grammars /out/licenses/tm-themes \
  && cp /tmp/g/package/LICENSE /tmp/g/package/NOTICE /out/licenses/tm-grammars/ \
  && cp /tmp/t/package/LICENSE /tmp/t/package/NOTICE /out/licenses/tm-themes/

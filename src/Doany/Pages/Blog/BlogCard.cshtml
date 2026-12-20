@@ -6,7 +6,7 @@
 	var post = Model.Card.Post;
 }
 <article class="post-card">
-<h3><a href="@post.Path">@post.Title</a></h3>
+<h2><a href="@post.Path">@post.Title</a></h2>
 <p class="post-meta muted"><time datetime="@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</time>
 @if (post.Category is { } c)
 {

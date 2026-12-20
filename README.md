@@ -10,7 +10,7 @@
 
 日本語は `/`、英語は `/en/` 以下。
 
-ブログは [b.doany.io](https://b.doany.io) ([danything/blog](https://github.com/danything/blog)) にある。のちにこのアプリの `/blog/` に移す見込みで、サイトごとの中身 (`Pages/Corp`・`Corp/`) と共通の部品 (`Shared/`・`Pages/Head.cshtml`) を分けてある。
+ブログは `/blog/` (英語は `/en/blog/`)。記事は `blog/` の Markdown で、起動時に全部描いて持つ (2026-12 に b.doany.io の danything/blog (Astro) から移した。設計は [docs/blog.md](docs/blog.md))。
 
 ## 構成
 
@@ -22,10 +22,12 @@
 | `Corp/Text.*.cs`             | 文言 (`Text.Ja.cs`・`Text.En.cs`)。英語版は日本語版と同じ形にする                                                                    |
 | `Corp/Site.cs`               | 事業者の情報とリンク (サービス・実績・OSS・SNS)                                                                                       |
 | `Corp/CorpSite.cs`           | 道 (配信・転送・言語の振り分け・サイトマップ・robots.txt)                                                                             |
+| `Blog/`                      | ブログ (`BlogSite.cs` が道と描画・`Legacy.cs` が旧 URL の転送・`Markdown.cs`・`Highlighter.cs` がコードの色付け)。ページは `Pages/Blog/` |
 | `Corp/Contact.cs`            | 問い合わせ (`Twenty.cs`・`ContactMarkdown.cs`)                                                                                        |
 | `wwwroot/static/`            | そのままの URL で返すファイル (favicon・OG 画像)                                                                                       |
 | `wwwroot/assets/`            | 画像と、Dockerfile が置く CSS・JS (`web/` を bun build で圧縮したものと、npm の配布物から取って圧縮した Blades の CSS)。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ (ハッシュはアプリが起動時に付ける) (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
-| `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`) と TypeScript (`site.ts`)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
+| `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`・`blog.css`) と TypeScript (`site.ts`・`blog.ts`)、ブログの OG 画像 (`og.ts`、Docker のビルドで描く) と記事の画像の幅違い (`images.ts`、作ってコミットする)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
+| `blog/`                      | ブログの記事 (`posts/`・英訳は `posts-en/`) と書き手の紹介 (`about*.md`)。画像は `src/Doany/wwwroot/static/images/blog/` |
 | `tests/Doany.Tests/`         | テスト (MSTest)                                                                                                                       |
 | `deploy/`                    | k8s のマニフェスト。Argo CD が同期する (`deploy/argocd.yaml`)                                                                         |
 
@@ -33,9 +35,9 @@
 
 ページとファイルを返すほかに、次のことだけをする。
 
-- **旧ブログの URL の転送。** GET・HEAD でページにもファイルにも無いパスは、`https://b.doany.io` の同じパス (とクエリ) へ 301 で送る。
+- **旧ブログの URL の転送。** b.doany.io と、それより前の doany.io 直下のブログの URL (`/posts/<slug>` など) は `Blog/Legacy.cs` が 1 回の 301 で `/blog/` の下へ送る (b.doany.io からは `?from=b` 付き)。消した記事は 410、知らないパスは 404。
   ページのパスに `/` が無ければ `/` 付きへ 301 (`/contact` → `/contact/`)。`/.well-known/matrix/*` は Gateway で Matrix へ向けているので来ない。
-  **足すページの名前は、ブログのパス (`/about/`・`/archive/`・`/posts/` など) と `/blog/` とぶつけないこと**
+  **足すページの名前は、旧ブログのパス (`/about/`・`/archive/`・`/posts/` など、`Legacy.cs`) とぶつけないこと**
 - **無くなったページの転送。** 事業内容 (`/business/`・`/en/business/`) はトップの `#business` へ 301 (クエリは残す)
 - **`POST /api/contact`** — 問い合わせ。JSON かフォームの送信 (`application/x-www-form-urlencoded`) を受け、
   入力を確かめ (名前・メール・本文は必須、会社は任意)、見えない項目 (`website`) に値があればボットとみなして送ったふりをし、
@@ -66,6 +68,9 @@
 | `TWENTY_ASSIGNEE_ID`  | タスクの担当にする Twenty のワークスペースのメンバーの ID (任意)                                    |
 | `TURNSTILE_SECRET`    | Cloudflare Turnstile の「doany.io」ウィジェット (yosegaki と同じ) のシークレットキー                |
 | `TURNSTILE_SITE_KEY`  | 同じウィジェットのサイトキー (既定は本番のキー)                                                     |
+| `BLOG_PREVIEW_TOKEN`  | ブログの下書きを `?preview=<これ>` で見る鍵 (任意。無ければ見られない)                              |
+| `BLOG_GITHUB_TOKEN`   | 記事の GitHub カードのスター数などを取る、権限なしのトークン (任意)                                  |
+| `BLOG_COMMENTS_URL`   | コメントの数を聞く yosegaki (既定 `https://yk.doany.io`。クラスタでは `http://yosegaki.blog.svc:3000`) |
 | `PORT`                | 待ち受けるポート (既定 8080)                                                                        |
 
 `TURNSTILE_SECRET` か、送り先 (`CONTACT_WEBHOOK_URL` と `TWENTY_API_KEY` のどちらも) が無ければ、問い合わせは 503 を返す (ページの配信はできる)。
@@ -80,7 +85,7 @@ docker build -t site .
 docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... site
 ```
 
-http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bun run format` (CI は `--verify-no-changes`・`bun run lint`・`bun check site.ts` で確かめる)。
+http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bun run format` (CI は `--verify-no-changes`・`bun run lint`・`bun check site.ts blog.ts og.ts images.ts` で確かめる)。
 
 ## デプロイ
 
@@ -88,7 +93,7 @@ main に push すると GitHub Actions (`.github/workflows/docker.yml`) がイ�
 `deploy/deployment.yaml` のタグを書き換えて push する。Argo CD (danything/gitops の ApplicationSet) が `deploy/` を namespace `corp` に同期する (リポジトリは 2026-12 に corp から site に改名した。namespace・Secret の名前は corp のまま)。
 
 - `deploy/httproute.yaml` — Cilium Gateway `doany` の `https-apex` リスナー、`doany.io`
-- `deploy/secrets.sops.yaml` — `SopsSecret` (値は SOPS で暗号化)。Secret `corp-secrets` (`contact-webhook-url`・`turnstile-secret`・`twenty-api-key`) を作る (`twenty-api-key` は無くてもよい)。直すときは管理者の鍵で `sops edit` して push する
+- `deploy/secrets.sops.yaml` — `SopsSecret` (値は SOPS で暗号化)。Secret `corp-secrets` (`contact-webhook-url`・`turnstile-secret`・`twenty-api-key`・`blog-preview-token`・`blog-github-token`) を作る (`twenty-api-key`・`blog-*` は無くてもよい)。直すときは管理者の鍵で `sops edit` して push する
 
 Twenty (https://t.doany.io) の側には、次のものを手で作ってある (2026-11-27)。
 

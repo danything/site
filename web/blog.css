@@ -79,18 +79,18 @@
 }
 
 .post-card {
-  & h3 {
+  & h2 {
     font-size: var(--doa-text-xl);
     line-height: 1.4;
     margin: 0 0 var(--doa-space-1);
   }
 
-  & h3 a {
+  & h2 a {
     color: inherit;
     text-decoration: none;
   }
 
-  & h3 a:hover {
+  & h2 a:hover {
     text-decoration: underline;
     text-decoration-color: var(--doa-primary-text);
   }
