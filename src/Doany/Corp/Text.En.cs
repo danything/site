@@ -256,20 +256,10 @@ public sealed partial class Text
                 Name = "yuzuriha (譲葉)",
                 Body = "Collects zero-yen properties from several listing sites every day and plots them on a satellite map.",
             },
-            ["xool"] = new()
-            {
-                Name = "𝕏ool",
-                Body = "Tallies your posts on 𝕏 from the day before and posts a daily report card: post count, reactions, impressions and more. The API charges for every post it reads or writes, so it skips days with no posts.",
-            },
             ["lgtm"] = new()
             {
                 Name = "lgtm",
                 Body = "Puts LGTM on an image and shares it. The conversion runs in the browser: giflib and libwebp, built to wasm, keep animated GIFs and WebPs animated as WebP, and two Web Workers decode and encode at the same time. When it's done, an img tag ready to paste is copied to the clipboard.",
-            },
-            ["helmMosp"] = new()
-            {
-                Name = "helm-mosp",
-                Body = "An image and Helm chart for running MosP, an open-source attendance system, on Kubernetes. Each month it checks upstream for changes, rebuilds the image and pushes it to GHCR. An init container sets up the database.",
             },
             ["gitops"] = new()
             {
