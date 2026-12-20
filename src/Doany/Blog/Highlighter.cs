@@ -218,7 +218,8 @@ public sealed class Highlighter
 
         public static IRawTheme Theme(string name)
         {
-            // 画面の色 (colors) は使わない。*-default のテーマには配列の値があり、TextMateSharp が読めないので外す
+            // 画面の色 (colors) は使わない。*-default のテーマには配列の値があり、TextMateSharp 3.0.2 が読めないので外す
+            // (danipen/TextMateSharp#158 で直った。3.0.2 より新しい版に上げたら、この回避を消して ThemeReader で直接読む)
             using var r = Open($"t.{name}.json");
             var json = System.Text.Json.Nodes.JsonNode.Parse(r.ReadToEnd())!.AsObject();
             json.Remove("colors");
