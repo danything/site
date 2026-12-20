@@ -92,7 +92,7 @@ http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bu
 main に push すると GitHub Actions (`.github/workflows/docker.yml`) がイメージを ghcr.io に公開し、
 `deploy/deployment.yaml` のタグを書き換えて push する。Argo CD (danything/gitops の ApplicationSet) が `deploy/` を namespace `corp` に同期する (リポジトリは 2026-12 に corp から site に改名した。namespace・Secret の名前は corp のまま)。
 
-- `deploy/httproute.yaml` — Cilium Gateway `doany` の `https-apex` リスナー、`doany.io`
+- `deploy/httproute.yaml` — Cilium Gateway `doany` の `https-apex` リスナー、`doany.io` と、`https` リスナー、`b.doany.io` (旧ブログの転送)
 - `deploy/secrets.sops.yaml` — `SopsSecret` (値は SOPS で暗号化)。Secret `corp-secrets` (`contact-webhook-url`・`turnstile-secret`・`twenty-api-key`・`blog-preview-token`・`blog-github-token`) を作る (`twenty-api-key`・`blog-*` は無くてもよい)。直すときは管理者の鍵で `sops edit` して push する
 
 Twenty (https://t.doany.io) の側には、次のものを手で作ってある (2026-11-27)。
