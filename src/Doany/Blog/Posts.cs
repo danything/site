@@ -36,7 +36,7 @@ public sealed record About(Lang Lang, Rendered Body);
 public sealed class Posts
 {
     /// <summary>slug に使えない名前 (ブログのページと、転送・410 で使う名前)</summary>
-    public static readonly HashSet<string> Reserved = new(StringComparer.Ordinal) { "archive", "search", "about", "og", "rss.xml", "page", "hello" };
+    public static readonly HashSet<string> Reserved = new(StringComparer.Ordinal) { "archive", "search", "about", "og", "rss.xml", "page" };
 
     public IReadOnlyList<Post> All { get; }
     public IReadOnlyDictionary<Lang, About> Abouts { get; }
@@ -49,7 +49,7 @@ public sealed class Posts
             foreach (var file in Directory.GetFiles(Path.Combine(root, dir), "*.md").Order(StringComparer.Ordinal))
             {
                 var slug = Path.GetFileNameWithoutExtension(file);
-                if (Reserved.Contains(slug) || Legacy.Gone.Contains(slug) || slug.All(char.IsAsciiDigit) || !slug.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))
+                if (Reserved.Contains(slug) || Legacy.Gone.Contains(slug) || Legacy.Moved.ContainsKey(slug) || slug.All(char.IsAsciiDigit) || !slug.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))
                     throw new InvalidDataException($"使えない slug: {file}");
                 var raw = File.ReadAllBytes(file);
                 if (lang == Lang.Ja) hashes[slug] = Hash(raw);

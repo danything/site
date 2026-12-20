@@ -23,6 +23,20 @@ public static partial class Legacy
         "dockerzabbix", "kadouhyou", "worklog-from-logs", "slack-search-read", "ubuntulxdnet", "op25b",
     };
 
+    /// <summary>
+    /// 書き直して別の slug にした記事 (旧 slug → 新 slug)。旧 URL でも新 URL でも新しい記事へ送る。
+    /// hello は旧 Next.js のご挨拶、renewal は Astro のころの構成の記事 (2026-12 に blog-on-dotnet に置き換えた)
+    /// </summary>
+    public static readonly Dictionary<string, string> Moved = new(StringComparer.Ordinal)
+    {
+        ["hello"] = "blog-on-dotnet",
+        ["renewal"] = "blog-on-dotnet",
+    };
+
+    /// <summary>b.doany.io のころにあった記事 (旧サイトマップに載せる。2026-12 の時点)</summary>
+    public static readonly string[] OldSlugs =
+        ["audi-coding", "guiubuntunet", "hlsrate", "mstripe", "ntg-ssd", "number", "oss-transfer", "rdsecsdump", "renewal", "svelte-bun-sqlite", "truck"];
+
     [GeneratedRegex(@"^/og/(en/)?([a-z0-9-]+)\.png$")]
     private static partial Regex Og();
 
@@ -33,7 +47,11 @@ public static partial class Legacy
     public static LegacyResult? Resolve(bool oldHost, string path, string query, Func<string, Lang, bool> exists)
     {
         if (Og().Match(path) is { Success: true } og)
-            return exists(og.Groups[2].Value, og.Groups[1].Success ? Lang.En : Lang.Ja) ? To(oldHost, path, $"/blog{path}", query) : null;
+        {
+            var (en, s) = (og.Groups[1].Success, og.Groups[2].Value);
+            s = Moved.GetValueOrDefault(s, s);
+            return exists(s, en ? Lang.En : Lang.Ja) ? To(oldHost, path, en ? $"/blog/og/en/{s}.png" : $"/blog/og/{s}.png", query) : null;
+        }
         if (oldHost && path.StartsWith("/static/", StringComparison.Ordinal)) return To(oldHost, path, path, query);
 
         var t = path.Length > 1 ? path.TrimEnd('/') : path;
@@ -56,8 +74,8 @@ public static partial class Legacy
             case ["blog"]:
             case ["blog", "page", var n] when n.All(char.IsAsciiDigit):
                 return To(oldHost, path, L("/blog/"), query);
-            case ["posts" or "blog", "hello"]:
-                return To(oldHost, path, L("/blog/renewal/"), query);
+            case ["posts" or "blog", var moved] when Moved.TryGetValue(moved, out var to):
+                return To(oldHost, path, L($"/blog/{to}/"), query);
             case ["posts" or "blog", var slug]:
                 if (Gone.Contains(slug)) return new(null);
                 if (exists(slug, lang)) return To(oldHost, path, L($"/blog/{slug}/"), query);
