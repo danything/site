@@ -100,17 +100,6 @@
 <p>@t.KofiText</p>
 <p><a href="https://ko-fi.com/yui5m" target="_blank" rel="noopener">@t.KofiButton</a></p>
 </section>
-@if (post.Lang == Lang.Ja)
-{
-<section class="newsletter" aria-labelledby="newsletter-title"><h2 id="newsletter-title">更新のお知らせ</h2>
-<p>新しい記事を公開したらお知らせします。</p>
-<form action="https://buttondown.com/api/emails/embed-subscribe/doa" method="post" target="_blank">
-<label class="visually-hidden" for="newsletter-email">メールアドレス</label>
-<input id="newsletter-email" type="email" name="email" required placeholder="your@email.com" autocomplete="email">
-<button type="submit">登録</button>
-</form>
-</section>
-}
 <section class="author" aria-label="@t.Author">
 <img src="/static/images/avatar.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
 <div>
