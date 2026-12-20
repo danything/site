@@ -1143,16 +1143,27 @@ dl.facts dd li {
   }
 }
 
-/* ==== 代表のプロフィール (Company.cshtml) ==== */
-/* 代表のプロフィール (事業者情報の表の下) */
-.profile {
-  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+/* ==== 代表のプロフィール (Profile.cshtml。事業者情報の表の下の短い節も) ==== */
+/* 写真と名前は平らに並べるだけ (枠・面を付けない。ブログの書き手と同じ大きさ) */
+.person {
+  display: flex;
+  gap: var(--doa-space-4);
+  align-items: center;
+  margin-bottom: var(--doa-space-5);
+
+  & img {
+    border-radius: var(--doa-radius-full);
+  }
 }
 
-.profile h3 {
+.person-name {
+  margin: 0;
   font-size: var(--doa-text-lg);
-  line-height: 1.5;
-  margin-block: var(--doa-space-6) var(--doa-space-4);
+  font-weight: var(--doa-weight-bold);
+}
+
+.profile {
+  margin-top: clamp(3.5rem, 8vw, 5.5rem);
 }
 
 /*

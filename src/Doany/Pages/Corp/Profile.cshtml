@@ -1,0 +1,44 @@
+@inherits RazorSlice<CorpPage>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 代表のプロフィール (/profile/ と /en/profile/)。ブログの書き手の紹介も兼ねる (ブログのナビ・記事の下の書き手からリンク) *@
+@functions {
+	public LayoutModel LayoutModel => new(Model, Model.T.Profile.Title, Model.T.Profile.Description, Head: new(OgType: "profile", JsonLd: CorpHead.Person(Model)));
+
+	static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+	/// <summary>"2020-01" → 2020年1月 / Jan 2020。年だけ ("2016") ならそのまま年</summary>
+	string FormatYm(string ym)
+	{
+		var parts = ym.Split('-');
+		var en = Model.Lang == Lang.En;
+		if (parts.Length < 2) return en ? parts[0] : $"{parts[0]}年";
+		var m = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+		return en ? $"{Months[m - 1]} {parts[0]}" : $"{parts[0]}年{m}月";
+	}
+}
+@{
+	var p = Model;
+	var pr = p.T.Profile;
+	var sep = p.Lang == Lang.En ? " – " : "〜";
+	var blog = pr.Blog.Split("{link}");
+	var oss = pr.Oss.Split("{link}");
+}
+<h1>@pr.Title</h1>
+<div class="person"><img src="/static/images/avatar.webp" alt="" width="64" height="64" decoding="async"><p class="person-name">@p.T.Company.RepresentativeName</p></div>
+@foreach (var para in pr.Intro)
+{
+<p class="body">@para</p>
+}
+<p class="body">@blog[0]<a href="@p.L(Site.Blog)">@pr.BlogLink</a>@blog[1]</p>
+<section class="profile" aria-labelledby="career"><h2 id="career">@pr.CareerTitle</h2><ol class="timeline">
+@foreach (var e in Site.Career)
+{
+<li><p class="period"><time datetime="@e.From">@FormatYm(e.From)</time>@sep@if (e.To is { } to){<time datetime="@to">@FormatYm(to)</time>}else{<span>@pr.Present</span>}</p><div><p class="what">@pr.Career[e.Id].Title</p>@if (pr.Career[e.Id].Body != ""){<p class="detail">@pr.Career[e.Id].Body</p>}</div></li>
+}
+</ol></section>
+<section class="profile" aria-labelledby="licenses"><h2 id="licenses">@pr.LicensesTitle</h2><ol class="timeline">
+@foreach (var l in Site.Licenses)
+{
+<li><p class="period"><time datetime="@l.Date">@FormatYm(l.Date)</time></p><div><p class="what">@pr.Licenses[l.Id]</p></div></li>
+}
+</ol><p class="body">@oss[0]<a href="@p.L("/works/#oss")">@pr.OssLink</a>@oss[1]</p></section>

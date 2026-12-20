@@ -11,7 +11,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 | 記事 | `/blog/<slug>/` | `/en/blog/<slug>/` |
 | アーカイブ (`?tag=`・`?category=`) | `/blog/archive/` | `/en/blog/archive/` |
 | 検索 (`?q=`、noindex) | `/blog/search/` | `/en/blog/search/` |
-| プロフィール | `/blog/about/` | `/en/blog/about/` |
+| プロフィール (`/profile/` へ 301) | `/blog/about/` | `/en/blog/about/` |
 | RSS | `/blog/rss.xml` | `/en/blog/rss.xml` |
 | OG 画像 | `/blog/og/<slug>.png` | `/blog/og/en/<slug>.png` |
 
@@ -22,7 +22,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 
 ## 作り
 
-- リポジトリ直下の `blog/posts/<slug>.md` (日本語)・`blog/posts-en/<slug>.md` (英訳)・`blog/about.md`・`blog/about-en.md`。フロントマターは今のまま
+- リポジトリ直下の `blog/posts/<slug>.md` (日本語)・`blog/posts-en/<slug>.md` (英訳)。フロントマターは今のまま
 - 起動時に全部を Markdig で HTML にし、ページを描いてメモリに持つ (corp と同じ `Served`: ETag・br)
 - GitHub カードの数字 (1 時間ごと) とコメント (書き込みのたび) が変わったら描き直す
 - 検索と下書きのプレビューはリクエストごとに描く (キャッシュしない)
@@ -60,7 +60,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 | 読む時間・字数 | 残す | 起動時に数えるだけ |
 | Zenn への同期 | 残す | 書き込む URL を `/blog/` に直し、Zenn の連携リポジトリを danything/site に替える (今と同じく `zenn` ブランチ) |
 | OG 画像 | 残す (作り方は「依存」) | 記事ごとの題入りの画像 |
-| about と corp の /company/ | 分けたまま | about は書き手の紹介、/company/ は事業者の情報で、about からリンク済み |
+| about と corp の /company/ | /profile/ にまとめた | 書き手の紹介と /company/ の経歴が重なっていたので、doany.io の /profile/ の 1 ページにした (2026-12-20)。ブログのナビ・書き手のカード・JSON-LD の author はそこを指す |
 
 そのほか今あるもの (記事の目次・見出しのリンク・節の囲み・表の行見出し・GitHub の注記 `> [!NOTE]`・抜粋・更新日・前後の記事・ライセンス・コメント欄・明暗・View Transitions・Speculation Rules・JSON-LD・記事の `og:type=article`・RSS の全文と `<head>` の自動検出・英訳の注記・404/410) はそのまま作る。
 
@@ -76,7 +76,7 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 | `/posts/hello`・`/blog/hello`・`/posts/renewal`・`/blog/renewal` | `/blog/blog-on-dotnet/` (書き直した記事。`Legacy.Moved`) |
 | `/posts/svelte-bun-sqlite`・`/blog/svelte-bun-sqlite` (doany.io の旧 URL も) | `/blog/dotnet-aot-sqlite/` (置き換えた記事。`Legacy.Moved`) |
 | `/archive/`・`/tags` | `/blog/archive/` |
-| `/about/`・`/projects` | `/blog/about/` |
+| `/about/`・`/projects`・`/blog/about` | `/profile/` |
 | `/rss.xml`・`/feed.xml` | `/blog/rss.xml` |
 | `/tags/<t>` | `/blog/archive/?tag=<t>` |
 | `/og/<s>.png`・`/og/en/<s>.png` | `/blog/og/<s>.png`・`/blog/og/en/<s>.png` |

@@ -21,8 +21,6 @@ public sealed record PostModel(CorpPage Page, BlogText T, Post Post, string Html
 /// <summary>検索 (/blog/search/?q=)。Hits は q が無ければ null</summary>
 public sealed record SearchModel(CorpPage Page, BlogText T, string Query, IReadOnlyList<Hit>? Hits);
 
-/// <summary>プロフィール (/blog/about/)</summary>
-public sealed record AboutModel(CorpPage Page, BlogText T, About About);
 
 
 /// <summary>ブログのページの頭 (一覧・アーカイブ・プロフィール・検索の切り替えと検索の欄)</summary>

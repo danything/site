@@ -308,7 +308,7 @@ public sealed partial class Text
         Company = new()
         {
             Title = "Company",
-            Description = "Doa's trade name, location and licence, and the owner's profile.",
+            Description = "Doa's trade name, location and licence.",
             TradeName = "Trade name",
             Representative = "Owner",
             RepresentativeName = "Ryuki Maruyama",
@@ -324,8 +324,17 @@ public sealed partial class Text
         },
         Profile = new()
         {
-            Title = "Owner's profile",
-            Lead = "Career and licences of Ryuki Maruyama, who runs Doa.",
+            Title = "Profile",
+            Description = "About Ryuki Maruyama, who runs Doa: career and licences.",
+            Intro =
+            [
+                "I'm a web engineer. Through Doa, my sole proprietorship, I take on web development and site building, and consultations around used cars. I currently do SRE and development work for several clients as a contractor.",
+                "Cars are also a hobby that got out of hand: I obtained a secondhand dealer licence (kobutsusho kyoka) and I'm a member of used car dealer auctions.",
+            ],
+            Blog = "My {link} is where I write down what I've actually tried and figured out, from Linux, networking and web app development to car coding and vehicle registration paperwork in Japan.",
+            BlogLink = "blog",
+            CompanyTitle = "Owner's profile",
+            CompanySummary = "Ryuki Maruyama's career and licences are on the {link} page.",
             CareerTitle = "Career",
             Present = "present",
             Career = new()
@@ -348,7 +357,7 @@ public sealed partial class Text
                 ["doa"] = new()
                 {
                     Title = "Started Doa as a sole proprietorship",
-                    Body = "Development work for clients, and Doa's own services.",
+                    Body = "Development work for clients, and Doa's own services. Now also SRE and development work for several clients as a contractor.",
                 },
                 ["payment"] = new()
                 {
@@ -363,12 +372,12 @@ public sealed partial class Text
                 ["prm"] = new()
                 {
                     Title = "PRM SaaS company",
-                    Body = "On a Scrum team: moved the database and backend from Amplify to MySQL and Laravel, split email delivery out into C# / .NET, and rebuilt the frontend in Next.js with full-text search in Go and OpenSearch. The team won a Findy Team+ Award 2024.",
+                    Body = "On a Scrum team: moved the database and backend from Amplify to MySQL and Laravel, and split email delivery out into C# / .NET. The team won a Findy Team+ Award 2024.",
                 },
                 ["autoParts"] = new()
                 {
                     Title = "Auto parts company",
-                    Body = "Started on its parts sales SaaS as a contractor, and joined as an employee in June 2026. Works on the API (Laravel), frontend (React, TypeScript), infrastructure (AWS CloudFormation) and data integration (Python).",
+                    Body = "Started on its parts sales SaaS as a contractor, and was an employee from June to November 2026. Worked on the API (Laravel), frontend (React, TypeScript), infrastructure (AWS CloudFormation) and data integration (Python).",
                 },
                 ["transport"] = new()
                 {

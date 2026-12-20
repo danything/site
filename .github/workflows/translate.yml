@@ -17,7 +17,6 @@ on:
     branches: [main]
     paths:
       - "blog/posts/**.md"
-      - "blog/about.md"
   workflow_dispatch:
 
 permissions:
@@ -52,7 +51,6 @@ jobs:
         run: |
           if git fetch --quiet origin "$BRANCH"; then
             git restore --source FETCH_HEAD -- blog/posts-en || true
-            git restore --source FETCH_HEAD -- blog/about-en.md || true
           fi
 
       - name: Check translation status
@@ -94,7 +92,7 @@ jobs:
               `bun web/ci/translate-status.ts --hash <原文のパス>` の値にする
 
             守ること:
-            - 変更してよいのは blog/posts-en/、blog/about-en.md、
+            - 変更してよいのは blog/posts-en/、
               .github/translate.md (カテゴリ・タグの対応表に足すときだけ)。原文やほかのファイルは変えない
             - 上に挙がっていないファイルは触らない
             - git の commit・push はしない (このあとのステップで PR にする)
@@ -115,7 +113,7 @@ jobs:
             exit 1
           fi
           others=$(git status --porcelain --untracked-files=all | cut -c4- \
-            | grep -vE '^(blog/posts-en/|blog/about-en\.md$|\.github/translate\.md$)' || true)
+            | grep -vE '^(blog/posts-en/|\.github/translate\.md$)' || true)
           if [ -n "$others" ]; then
             echo "::error::英訳以外のファイルが変わっています: $others"
             exit 1
@@ -130,7 +128,6 @@ jobs:
           base: main
           add-paths: |
             blog/posts-en
-            blog/about-en.md
             .github/translate.md
           commit-message: 英訳を更新
           title: 英訳を更新

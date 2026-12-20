@@ -15,8 +15,6 @@ import { parsePost } from "./frontmatter";
 
 const POSTS_DIR = "blog/posts";
 const POSTS_EN_DIR = "blog/posts-en";
-// 記事以外で訳すもの(原文 → 英訳)
-const PAGES: [string, string][] = [["blog/about.md", "blog/about-en.md"]];
 
 export function sourceHash(file: string): string {
   return createHash("sha256")
@@ -43,16 +41,10 @@ function mdFiles(dir: string): string[] {
 }
 
 export function translateStatus(): Status {
-  const pairs: [string, string][] = [
-    ...mdFiles(POSTS_DIR).map((name): [string, string] => [
-      path.join(POSTS_DIR, name),
-      path.join(POSTS_EN_DIR, name),
-    ]),
-    ...PAGES,
-  ];
   const status: Status = { missing: [], outdated: [], orphaned: [] };
-  for (const [source, target] of pairs) {
-    if (!fs.existsSync(source)) continue;
+  for (const name of mdFiles(POSTS_DIR)) {
+    const source = path.join(POSTS_DIR, name);
+    const target = path.join(POSTS_EN_DIR, name);
     if (!fs.existsSync(target)) {
       status.missing.push({ source, target });
     } else if (parsePost(target)?.fm.sourceHash !== sourceHash(source)) {
@@ -62,10 +54,6 @@ export function translateStatus(): Status {
   for (const name of mdFiles(POSTS_EN_DIR)) {
     if (!fs.existsSync(path.join(POSTS_DIR, name)))
       status.orphaned.push(path.join(POSTS_EN_DIR, name));
-  }
-  for (const [source, target] of PAGES) {
-    if (!fs.existsSync(source) && fs.existsSync(target))
-      status.orphaned.push(target);
   }
   return status;
 }

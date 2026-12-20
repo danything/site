@@ -46,8 +46,8 @@ public static class CorpHead
             w.WriteString("foundingDate", Site.FoundingDate);
             w.WriteStartObject("founder");
             w.WriteString("@type", "Person");
-            var name = p.T.Company.RepresentativeName;
-            w.WriteString("name", name.IndexOf('（', StringComparison.Ordinal) is var i and >= 0 ? name[..i] : name);
+            w.WriteString("name", PersonName(p));
+            w.WriteString("url", Site.Origin + p.L(Site.Profile));
             w.WriteEndObject();
             w.WriteStartObject("address");
             w.WriteString("@type", "PostalAddress");
@@ -60,7 +60,39 @@ public static class CorpHead
             w.WriteEndArray();
             w.WriteEndObject();
         }
-        // UnsafeRelaxedJsonEscaping は < を逃がさないので、</script> で抜けないようにする
-        return Encoding.UTF8.GetString(buffer.ToArray()).Replace("<", "\\u003c", StringComparison.Ordinal);
+        return Escape(buffer);
     }
+
+    /// <summary>代表のプロフィール (/profile/) の ProfilePage</summary>
+    public static string Person(CorpPage p)
+    {
+        using var buffer = new MemoryStream();
+        using (var w = new Utf8JsonWriter(buffer, new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
+        {
+            w.WriteStartObject();
+            w.WriteString("@context", "https://schema.org");
+            w.WriteString("@type", "ProfilePage");
+            w.WriteStartObject("mainEntity");
+            w.WriteString("@type", "Person");
+            w.WriteString("name", PersonName(p));
+            w.WriteString("url", Site.Origin + p.L(Site.Profile));
+            w.WriteString("image", Site.Origin + "/static/images/avatar.webp");
+            w.WriteStartArray("sameAs");
+            foreach (var s in Site.Social) w.WriteStringValue(s.Url);
+            w.WriteEndArray();
+            w.WriteEndObject();
+            w.WriteEndObject();
+        }
+        return Escape(buffer);
+    }
+
+    /// <summary>代表の名前 (日本語の読みの括弧は除く)</summary>
+    static string PersonName(CorpPage p)
+    {
+        var name = p.T.Company.RepresentativeName;
+        return name.IndexOf('（', StringComparison.Ordinal) is var i and >= 0 ? name[..i] : name;
+    }
+
+    // UnsafeRelaxedJsonEscaping は < を逃がさないので、</script> で抜けないようにする
+    static string Escape(MemoryStream buffer) => Encoding.UTF8.GetString(buffer.ToArray()).Replace("<", "\\u003c", StringComparison.Ordinal);
 }

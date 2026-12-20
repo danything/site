@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Doany.Corp;
 
 namespace Doany.Blog;
 
@@ -85,6 +86,9 @@ public static partial class Legacy
             case ["blog"]:
             case ["blog", "page", var n] when n.All(char.IsAsciiDigit):
                 return To(oldHost, path, L("/blog/"), query);
+            // プロフィールは doany.io の /profile/ にまとめた (2026-12-20。/blog/about/ もここから送る)
+            case ["about" or "projects"] or ["blog", "about"]:
+                return To(oldHost, path, L(Site.Profile), query);
             case ["posts" or "blog", var moved] when Moved.TryGetValue(moved, out var to):
                 return To(oldHost, path, L($"/blog/{to}/"), query);
             case ["posts" or "blog", var slug]:
@@ -96,8 +100,6 @@ public static partial class Legacy
                 return To(oldHost, path, L("/blog/archive/"), query);
             case ["tags", var tag]:
                 return To(oldHost, path, L("/blog/archive/") + "?tag=" + Uri.EscapeDataString(Uri.UnescapeDataString(tag)), query);
-            case ["about" or "projects"]:
-                return To(oldHost, path, L("/blog/about/"), query);
             case ["rss.xml" or "feed.xml"]:
                 return To(oldHost, path, L("/blog/rss.xml"), query);
             case ["blog", ..] when oldHost:
