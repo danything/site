@@ -118,7 +118,7 @@ The browser's Speculation Rules load pages on the site before they're opened.
 - prerender (render in the background too) with `moderate` (on a PC, when you hover a link for about 0.2 s)
 
 The old blog used `eager` for prerender as well, but that renders in the background often and uses CPU and bandwidth, so I narrowed it to hovering a bit longer (`moderate`).  
-Some things are left out. Search isn't speculated at all, and the contact page is prefetch only: rendering it in the background would create the bot check (Turnstile) widget before it's shown, and its token could expire by the time you open the page. The comment embed also waits until the page is actually opened instead of loading during prerender.
+Some things are left out. Search isn't speculated at all, and the contact page is prefetch only: rendering it in the background would create the bot check (Turnstile) widget before it's shown, and its token could expire by the time you open the page. The comment section also waits until the page is actually opened instead of loading during prerender.
 
 ### View Transitions
 
