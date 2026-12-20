@@ -329,7 +329,6 @@ public sealed partial class Text
             ],
             Blog = "Linux やネットワーク、Web アプリの開発から、車のコーディングや登録手続きまで、実際に試して分かったことを{link}に書き留めています。",
             BlogLink = "ブログ",
-            Links = "SNS",
             CompanyTitle = "代表のプロフィール",
             CompanySummary = "代表 丸山 竜輝の経歴と資格は{link}に載せています。",
             CareerTitle = "経歴",
@@ -369,7 +368,7 @@ public sealed partial class Text
                 ["prm"] = new()
                 {
                     Title = "PRM SaaS の会社",
-                    Body = "スクラムチームで、DB とバックエンドの移行（Amplify から MySQL / Laravel へ）、メール配信の C# / .NET への切り出し、Next.js へのフロントエンドの作り直しと Go / OpenSearch での全文検索を担当。所属チームが Findy Team+ Award 2024 を受賞。",
+                    Body = "スクラムチームで、DB とバックエンドの移行（Amplify から MySQL / Laravel へ）、メール配信の C# / .NET への切り出しを担当。所属チームが Findy Team+ Award 2024 を受賞。",
                 },
                 ["autoParts"] = new()
                 {

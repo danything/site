@@ -1156,19 +1156,6 @@ dl.facts dd li {
   font-weight: var(--doa-weight-bold);
 }
 
-.person-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--doa-space-2) var(--doa-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  & li {
-    list-style: none;
-  }
-}
-
 .profile {
   margin-top: clamp(3.5rem, 8vw, 5.5rem);
 }
