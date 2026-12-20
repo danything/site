@@ -290,15 +290,24 @@
   & h1 {
     align-self: end;
     margin: 0;
-    padding: 2.5rem var(--doa-space-4) var(--doa-space-4);
+    --hero-fade: 2.5rem;
+    padding: var(--hero-fade) var(--doa-space-4) var(--doa-space-4);
     color: var(--doa-on-video);
     text-shadow: var(--doa-on-video-ink);
     background: linear-gradient(
       to top,
       color-mix(in srgb, var(--doa-video) 82%, transparent),
-      color-mix(in srgb, var(--doa-video) 55%, transparent) calc(100% - 2.5rem),
+      color-mix(in srgb, var(--doa-video) 55%, transparent)
+        calc(100% - var(--hero-fade)),
       transparent
     );
+
+    /* 狭い画面では題名が絵の大半を覆うので小さく */
+    @media (width < 560px) {
+      --hero-fade: 1.5rem;
+      padding: var(--hero-fade) var(--doa-space-3) var(--doa-space-3);
+      font-size: var(--doa-text-xl);
+    }
   }
 }
 
@@ -309,7 +318,7 @@
       to top,
       color-mix(in srgb, var(--doa-video-panel) 95%, transparent),
       color-mix(in srgb, var(--doa-video-panel) 85%, transparent)
-        calc(100% - 2.5rem),
+        calc(100% - var(--hero-fade)),
       transparent
     );
   }
