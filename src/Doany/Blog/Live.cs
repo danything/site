@@ -47,7 +47,7 @@ public static class GitHubCards
 
 /// <summary>
 /// 起動の後に外から取る値: コメントの数 (yosegaki、5 分ごと) と GitHub カードの数字 (1 時間ごと。認証なしは 1 時間 60 回まで)。
-/// 取れなければ前の値のまま (無ければ出さない)。値が変わったら Changed を呼ぶ
+/// 取れなければ前の値のまま (無ければ出さない)。取り直しは値が変わったかを返す
 /// </summary>
 public sealed class Live(HttpClient http, string commentsOrigin, string? githubToken, ILogger logger)
 {

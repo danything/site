@@ -24,7 +24,7 @@ RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
  && mkdir -p /out/licenses/blades && cp /tmp/package/LICENSE.md /out/licenses/blades/ \
  && cd /web && bun build --minify site.ts blog.ts site.css home.css contact.css blog.css blades.css blades-forms.css --outdir /out/assets
 
-# ブログの記事ごとの OG 画像 (web/og.ts)。字は Google Fonts から取り、取れなかった記事は既定の画像になる
+# ブログの記事ごとの OG 画像 (web/og.ts)。字は Google Fonts から取る。取れなければこの段が失敗する (欠けた結果をキャッシュに残さない)
 FROM ${BUN_IMAGE} AS og
 WORKDIR /web
 COPY web/package.json web/bun.lock ./

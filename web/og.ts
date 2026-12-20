@@ -1,7 +1,8 @@
 /**
  * ブログの記事ごとの OG 画像 (1200×630 の PNG) を作る。Dockerfile の og の段で動かし、出来たものを
  * wwwroot/blog/og/<記事>.png・og/en/<記事>.png に置く (Blog/BlogSite.cs が読む)。
- * 字は Google Fonts の BIZ UDPGothic を題の字だけ取る。取れなかった記事は作らない (ページは既定の OG 画像を使う)
+ * 字は Google Fonts の BIZ UDPGothic を題の字だけ取る。1 本でも作れなければ失敗で終わる
+ * (Docker のビルドのキャッシュに欠けた結果を残さないため。やり直せば取れる)
  *
  *   bun og.ts <blog/ のパス> <出す先>
  */
@@ -57,10 +58,8 @@ let footer: ArrayBuffer;
 try {
   footer = await font(FOOTER, 400);
 } catch (e) {
-  // 字が取れなければ 1 枚も作らない (全部の記事が既定の画像になる)。ビルドは止めない
-  console.warn(`[og] 下の字を取れなかった: ${(e as Error).message}`);
-  mkdirSync(out, { recursive: true });
-  process.exit(0);
+  console.error(`[og] 下の字を取れなかった: ${(e as Error).message}`);
+  process.exit(1);
 }
 let failed = 0;
 for (const [dir, sub] of [
@@ -132,9 +131,11 @@ for (const [dir, sub] of [
       writeFileSync(join(out, sub, file.replace(/\.md$/, ".png")), png);
     } catch (e) {
       failed++;
-      console.warn(`[og] ${dir}/${file}: ${(e as Error).message}`);
+      console.error(`[og] ${dir}/${file}: ${(e as Error).message}`);
     }
   }
 }
-if (failed > 0)
-  console.warn(`[og] ${failed} 本は作れませんでした (既定の画像になる)`);
+if (failed > 0) {
+  console.error(`[og] ${failed} 本は作れませんでした`);
+  process.exit(1);
+}

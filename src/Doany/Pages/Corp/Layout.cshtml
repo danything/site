@@ -45,7 +45,7 @@
 }
 @{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
 <li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
-<li><a class="nav-link" href="@(Model.Head?.Langs is { } langs && !langs.Contains(other) ? Langs.LocaleUrl(Site.Blog, other) : Langs.LocaleUrl(current, other))" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
+<li><a class="nav-link" href="@(Model.Head?.Langs is { } langs && !langs.Contains(other) ? Langs.LocaleUrl(Site.Blog, other) : Langs.LocaleUrl(current == "/404/" ? "/" : current, other))" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
 @*
 	明暗の切り替え。押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る (site.js)。
 	初めは OS に合わせるで描いておく。アイコンは Lucide (ISC) の sun-moon・sun・moon

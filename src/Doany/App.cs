@@ -8,7 +8,7 @@ namespace Doany;
 /// <summary>
 /// アプリを組む。Program.cs とテストが同じものを使う (テストは設定を直に渡す)。
 /// サイトの中身は Pages/&lt;サイト&gt; と &lt;サイト&gt;/ に分け、共通の部品 (Head・言語・サイトマップ・静的なファイル・応答のヘッダ) は Shared/ に置く。
-/// 今は doany.io (Corp) だけ。ブログは doany.io/blog/ に足す見込みで、/blog/ の下は Corp のページに使わない
+/// doany.io の事業者のページ (Corp) と /blog/ の下のブログ (Blog)。b.doany.io は旧ブログの転送だけ (Blog/Legacy.cs)
 /// </summary>
 public static class App
 {

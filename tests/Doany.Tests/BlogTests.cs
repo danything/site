@@ -102,11 +102,15 @@ public sealed partial class AppTests
         Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
         using var old = await GetOld(http, "/nope/");
         Assert.AreEqual(HttpStatusCode.NotFound, old.StatusCode);
-        Assert.Contains("<base href=\"https://doany.io/\">", await Text(old));
-        Assert.DoesNotContain("<base", await Text(missing));
+        var oldHtml = await Text(old);
+        Assert.Contains("href=\"https://doany.io/assets/", oldHtml);
+        Assert.Contains("href=\"#main\"", oldHtml);
+        Assert.DoesNotContain("<script", oldHtml);
+        Assert.Contains("<script", await Text(missing));
+        Assert.Contains("href=\"/en/\" hreflang=\"en\"", await Text(missing));
         using var oldGone = await GetOld(http, "/posts/wpdevenv/");
         Assert.AreEqual(HttpStatusCode.Gone, oldGone.StatusCode);
-        Assert.Contains("<base href=\"https://doany.io/\">", await Text(oldGone));
+        Assert.Contains("href=\"https://doany.io/assets/", await Text(oldGone));
     }
 
     [TestMethod]
@@ -114,7 +118,7 @@ public sealed partial class AppTests
     {
         using var http = await Start();
         using var robots = await GetOld(http, "/robots.txt");
-        Assert.AreEqual("User-agent: *\nAllow: /\n", await Text(robots));
+        Assert.AreEqual("User-agent: *\nAllow: /\n\nSitemap: https://b.doany.io/sitemap-index.xml\n", await Text(robots));
         using var sitemap = await GetOld(http, "/sitemap-0.xml");
         var xml = await Text(sitemap);
         Assert.Contains("<loc>https://b.doany.io/posts/renewal/</loc>", xml);

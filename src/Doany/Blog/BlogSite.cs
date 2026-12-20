@@ -54,7 +54,7 @@ public sealed class BlogSite
             }
         }
 
-        oldHost["/robots.txt"] = new("User-agent: *\nAllow: /\n"u8.ToArray(), "text/plain; charset=utf-8", Cache.Revalidate);
+        oldHost["/robots.txt"] = new(Encoding.UTF8.GetBytes($"User-agent: *\nAllow: /\n\nSitemap: https://{Legacy.OldHost}/sitemap-index.xml\n"), "text/plain; charset=utf-8", Cache.Revalidate);
         oldHost["/sitemap-index.xml"] = new(Encoding.UTF8.GetBytes(Sitemap.Index("https://" + Legacy.OldHost)), "application/xml", Cache.Revalidate);
         var oldUrls = Langs.All.SelectMany(lang => new[] { "/", "/about/", "/archive/" }.Concat(posts.Published(lang).Select(p => $"/posts/{p.Slug}/")).Select(p => $"https://{Legacy.OldHost}{Langs.LocaleUrl(p, lang)}"));
         oldHost["/sitemap-0.xml"] = new(Encoding.UTF8.GetBytes(Sitemap.Plain(oldUrls)), "application/xml", Cache.Revalidate);
