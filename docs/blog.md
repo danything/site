@@ -53,7 +53,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 | コードの行番号・言語名・コピー・折り返し・折りたたみ | 残す | 折りたたみは `<details>`、コピーは小さなスクリプト |
 | カテゴリとタグ | 両方残す | 今の記事のデータにあり、アーカイブの絞り込みに使う |
 | プロフィールのカード | 残す | 横の欄ではなく記事の終わりに置く |
-| 共有・Ko-fi・ニュースレター | 残す | どれもリンクかフォームで JS が要らない |
+| 共有・Ko-fi | 残す | どちらもリンクで JS が要らない。ニュースレター (Buttondown) は 2026-12-20 にやめた (自前で持つかは後で決める) |
 | GitHub カード | 残す | 数字 (スター等) は起動の後に GitHub API から権限なしのトークン (`BLOG_GITHUB_TOKEN`) 付きで取る。取れるまで (取れなければ) 名前だけ。取り直しは 1 時間ごと |
 | 拡大表示 (lightbox) | 残す | `<dialog>` と小さなスクリプト。開閉は透明度だけ |
 | 読む時間・字数 | 残す | 起動時に数えるだけ |
@@ -101,7 +101,7 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 
 ## CI
 
-blog から移した: 翻訳 (`translate.yml`、決まりは `.github/translate.md`)・ニュースレター (`newsletter.yml`)・Zenn 同期 (`zenn-sync.yml`、`zenn` ブランチ)・リンク切れ (`links.yml`・`lychee.toml`)・a11y (`a11y.yml`、axe)・RSS の `feed` ブランチ (`feed.yml`)・Claude Code Review。スクリプトは TS のまま `web/ci/`・`web/a11y/` に置き、Bun で動かす (画面の TS と同じ検査を通す)。`feed` と a11y は CI でイメージを起動してそこから取る (本番は Cloudflare が Actions を止めるので取らない。GitHub カードの数字とコメント数は取りに行かせず、中身を毎回同じにする)。
+blog から移した: 翻訳 (`translate.yml`、決まりは `.github/translate.md`)・Zenn 同期 (`zenn-sync.yml`、`zenn` ブランチ)・リンク切れ (`links.yml`・`lychee.toml`)・a11y (`a11y.yml`、axe)・RSS の `feed` ブランチ (`feed.yml`)・Claude Code Review。スクリプトは TS のまま `web/ci/`・`web/a11y/` に置き、Bun で動かす (画面の TS と同じ検査を通す)。`feed` と a11y は CI でイメージを起動してそこから取る (本番は Cloudflare が Actions を止めるので取らない。GitHub カードの数字とコメント数は取りに行かせず、中身を毎回同じにする)。
 
 - Zenn の連携先は danything/site の `zenn` ブランチ (Zenn のダッシュボードで設定する)。消した記事は `web/ci/zenn-sync.ts` の `RETIRED` に入れて非公開にする (ファイルを消しても Zenn では消えない)
 - `feed` ブランチは force push せず、RSS が変わったときだけコミットを足す
