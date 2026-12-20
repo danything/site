@@ -26,7 +26,7 @@
 | `Corp/Contact.cs`            | 問い合わせ (`Twenty.cs`・`ContactMarkdown.cs`)                                                                                        |
 | `wwwroot/static/`            | そのままの URL で返すファイル (favicon・OG 画像)                                                                                       |
 | `wwwroot/assets/`            | 画像と、Dockerfile が置く CSS・JS (`web/` を bun build で圧縮したものと、npm の配布物から取って圧縮した Blades の CSS)。`/assets/<名前>.<ハッシュ>.<拡張子>` で長期キャッシュ (ハッシュはアプリが起動時に付ける) (版は Renovate)。画面の絵 (`img/`) は幅 480・720・960・1280 の avif と webp を置く |
-| `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`・`blog.css`) と TypeScript (`site.ts`・`blog.ts`)、ブログの OG 画像 (`og.ts`、Docker のビルドで描く) と記事の画像の幅違い (`images.ts`、作ってコミットする)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
+| `web/`                       | 画面の CSS (`site.css`・`home.css`・`contact.css`・`blog.css`) と TypeScript (`site.ts`・`blog.ts`)、ブログの OG 画像 (`og.ts`、Docker のビルドで描く) と記事の画像の幅違い (`images.ts`、作ってコミットする)、ブログの CI のスクリプト (`ci/`: 翻訳の状態・ニュースレター・Zenn) と a11y の検査 (`a11y/`・`playwright.config.ts`)。CI で bun lint・bun fmt・Biome (CSS の lint)・bun check を通す |
 | `blog/`                      | ブログの記事 (`posts/`・英訳は `posts-en/`) と書き手の紹介 (`about*.md`)。画像は `src/Doany/wwwroot/static/images/blog/` |
 | `tests/Doany.Tests/`         | テスト (MSTest)                                                                                                                       |
 | `deploy/`                    | k8s のマニフェスト。Argo CD が同期する (`deploy/argocd.yaml`)                                                                         |
@@ -85,7 +85,7 @@ docker build -t site .
 docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... site
 ```
 
-http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bun run format` (CI は `--verify-no-changes`・`bun run lint`・`bun check site.ts blog.ts og.ts images.ts` で確かめる)。
+http://localhost:8080 。整形は `dotnet format Doany.slnx` と `web/` で `bun run format` (CI は `--verify-no-changes`・`bun run lint`・`bun check` で確かめる)。ブログの CI (翻訳・ニュースレター・Zenn・リンク切れ・a11y・RSS の `feed` ブランチ) は [docs/blog.md](docs/blog.md) の「CI」。
 
 ## デプロイ
 
