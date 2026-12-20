@@ -153,6 +153,30 @@ public sealed partial class AppTests
         Assert.Contains("class=\"toc\"", post);
         var en = await Text(await Get(http, "/en/blog/blog-on-dotnet/"));
         Assert.Contains("hreflang=\"ja\"", en);
+        // 記事の下は 書き手 → シェア (とライセンスの 1 行) → 応援。題・URL・日付を並べ直したカードは置かない
+        foreach (var (html, note) in new[] { (post, "この記事は <a"), (en, "This post is licensed under <a") })
+        {
+            var foot = html[html.IndexOf("<footer class=\"post-foot\">", StringComparison.Ordinal)..];
+            Assert.IsLessThan(foot.IndexOf("class=\"share\"", StringComparison.Ordinal), foot.IndexOf("class=\"author\"", StringComparison.Ordinal));
+            Assert.IsLessThan(foot.IndexOf("class=\"kofi\"", StringComparison.Ordinal), foot.IndexOf("class=\"share\"", StringComparison.Ordinal));
+            Assert.Contains(note, foot);
+            Assert.Contains("rel=\"license\"", foot);
+            Assert.DoesNotContain("license-title", foot);
+        }
+        Assert.Contains("\"license\":\"https://creativecommons.org/licenses/by-nc-sa/4.0/\"", post);
+    }
+
+    [TestMethod]
+    [DataRow("/blog/truck/")]
+    [DataRow("/en/blog/truck/")]
+    public async Task 関連記事に前後の記事は出さない(string path)
+    {
+        using var http = await Start();
+        var html = await Text(await Get(http, path));
+        var related = Regex.Match(html, "<section class=\"related\".*?</section>", RegexOptions.Singleline).Value;
+        var neighbors = Regex.Matches(html, "class=\"(?:newer|older)\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+        Assert.IsNotEmpty(neighbors);
+        foreach (var n in neighbors) Assert.DoesNotContain($"href=\"{n}\"", related, n);
     }
 
     [TestMethod]

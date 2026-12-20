@@ -1,8 +1,8 @@
 @inherits RazorSlice<PostModel>
 @implements IUsesLayout<Layout, LayoutModel>
 @*
-	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → ライセンス → シェア・応援・
-	(日本語だけ) 更新のお知らせ → 書き手 → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。目次・コピー・拡大表示は blog.js
+	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → 書き手 →
+	シェア (とライセンスの 1 行)・応援 → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。目次・コピー・拡大表示は blog.js
 *@
 @functions {
 	public LayoutModel LayoutModel => new(Model.Page, Model.Post.Title, Model.Post.Summary, NoIndex: Model.Preview, Css: Model.Comments is null ? ["blog.css", "blog-code.css"] : ["blog.css", "blog-code.css", "comments.css"],
@@ -15,6 +15,7 @@
 	var inv = System.Globalization.CultureInfo.InvariantCulture;
 	var url = Site.Origin + post.Path;
 	var toc = post.Body.Headings.Where(h => h.Level >= 2 && h.Level <= 3).ToList();
+	var license = t.LicenseNote.Split("{link}");
 	var shareText = Uri.EscapeDataString(post.Title);
 	var shareUrl = Uri.EscapeDataString(url);
 	(string Name, string Href)[] share =
@@ -78,32 +79,10 @@
 </div>
 </div>
 <footer class="post-foot">
-<section class="license" aria-label="@t.License">
-<p class="license-title">@post.Title</p>
-<p><a href="@url">@url</a></p>
-<dl>
-<div><dt>@(post.Lang == Lang.En ? "Author" : "作者")</dt><dd>@t.Author</dd></div>
-<div><dt>@t.Published</dt><dd>@post.Published.ToString("yyyy-MM-dd", inv)</dd></div>
-<div><dt>@t.License</dt><dd><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a></dd></div>
-</dl>
-</section>
-<section class="share" aria-labelledby="share-title"><h2 id="share-title">@t.Share</h2>
-<ul>
-@foreach (var s in share)
-{
-<li><a href="@s.Href" target="_blank" rel="noopener noreferrer">@s.Name</a></li>
-}
-<li><button type="button" class="copy-url" data-url="@url" data-done="@t.Copied" hidden>@t.CopyUrl</button></li>
-</ul>
-</section>
-<section class="kofi" aria-labelledby="kofi-title"><h2 id="kofi-title">@t.Kofi</h2>
-<p>@t.KofiText</p>
-<p><a href="https://ko-fi.com/yui5m" target="_blank" rel="noopener">@t.KofiButton</a></p>
-</section>
 <section class="author" aria-label="@t.Author">
 <img src="/static/images/avatar.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
 <div>
-<p class="author-name"><a href="@p.L("/blog/about/")">@t.Author</a></p>
+<p class="author-name"><a href="@p.L("/blog/about/")" rel="author">@t.Author</a></p>
 <p class="muted">@t.Subtitle</p>
 <ul class="author-links">
 <li><a href="@p.L("/")">Doa</a></li>
@@ -113,6 +92,19 @@
 }
 </ul>
 </div>
+</section>
+<section class="share" aria-labelledby="share-title"><h2 id="share-title">@t.Share</h2>
+<ul>
+@foreach (var s in share)
+{
+<li><a href="@s.Href" target="_blank" rel="noopener noreferrer">@s.Name</a></li>
+}
+<li><button type="button" class="copy-url" data-url="@url" data-done="@t.Copied" hidden>@t.CopyUrl</button></li>
+</ul>
+<p class="license muted">@license[0]<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>@license[1]</p>
+</section>
+<section class="kofi" aria-labelledby="kofi-title"><h2 id="kofi-title">@t.Kofi</h2>
+<p>@t.KofiText <a href="https://ko-fi.com/yui5m" target="_blank" rel="noopener">@t.KofiButton</a></p>
 </section>
 @if (Model.Related.Count > 0)
 {

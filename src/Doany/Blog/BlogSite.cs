@@ -367,6 +367,7 @@ public sealed class BlogSite
             w.WriteString("name", m.T.Author);
             w.WriteString("url", Site.Origin + Langs.LocaleUrl("/blog/about/", p.Lang));
             w.WriteEndObject();
+            w.WriteString("license", "https://creativecommons.org/licenses/by-nc-sa/4.0/");
             if (p.Tags.Length > 0)
             {
                 w.WriteStartArray("keywords");
