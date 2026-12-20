@@ -173,7 +173,8 @@ export class Editor {
     place(this.el, [
       this.fields,
       this.hp,
-      this.textLabel,
+      // ラベルは本文の欄を指すので、プレビューの間は欄と一緒に外す
+      !previewing && this.textLabel,
       previewing ? this.preview : this.textarea,
       this.siteKey && this.turnstileEl,
       this.foot,
