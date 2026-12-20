@@ -81,7 +81,7 @@
   --pico-transition: var(--doa-duration) var(--doa-ease);
 
   /*
-	 * 色。主の色は Blades の azure のまま。状態の色は赤 (送れなかった) だけ。
+	 * 色。主の色は Blades の azure のまま。状態の色は赤 (送れなかった) と、ブログの注記の注意・案内。
 	 * 層は地 (--doa-bg)・件の面 (--doa-item)・操作の層 (--doa-float と --doa-shadow-pop) の 3 段。
 	 * 暗いほうの地と面は denpa と同じ、ほぼ黒で青みをわずかに残した段
 	 */
@@ -104,6 +104,9 @@
   --doa-float: color-mix(in srgb, var(--doa-pop) 92%, transparent);
   --doa-err: #d93526;
   --doa-err-text: light-dark(#9b2318, #f38f79);
+  /* 注意・案内の字とアイコン (ブログの注記)。denpa の --dp-warn-text・--dp-info-text と同じ値 */
+  --doa-warn-text: light-dark(#694d00, #fecc63);
+  --doa-info-text: light-dark(#025d5d, #0ccece);
   /* 画像の上の字 (ブログの記事の hero)。denpa の映像の上と同じで、テーマで変えない */
   --doa-video: #000;
   --doa-on-video: #fff;
