@@ -62,21 +62,25 @@ public static partial class Legacy
                 if (Gone.Contains(slug)) return new(null);
                 if (exists(slug, lang)) return To(oldHost, path, L($"/blog/{slug}/"), query);
                 // b.doany.io の /blog/archive/・/blog/rss.xml など、新しい所と同じパス
-                return oldHost && parts[0] == "blog" ? To(oldHost, path, path, query) : null;
+                return oldHost && parts[0] == "blog" ? To(oldHost, path, Slash(path), query) : null;
             case ["archive" or "tags"]:
                 return To(oldHost, path, L("/blog/archive/"), query);
             case ["tags", var tag]:
-                return To(oldHost, path, L("/blog/archive/") + "?tag=" + tag, query);
+                return To(oldHost, path, L("/blog/archive/") + "?tag=" + Uri.EscapeDataString(Uri.UnescapeDataString(tag)), query);
             case ["about" or "projects"]:
                 return To(oldHost, path, L("/blog/about/"), query);
             case ["rss.xml" or "feed.xml"]:
                 return To(oldHost, path, L("/blog/rss.xml"), query);
             case ["blog", ..] when oldHost:
                 // b.doany.io の /blog/og/… など、新しい所と同じパス
-                return To(oldHost, path, path, query);
+                return To(oldHost, path, Slash(path), query);
         }
         return null;
     }
+
+    /// <summary>ページのパス (最後の部分に拡張子が無い) なら末尾に / を足す (新しい所でもう 1 回転送されないように)</summary>
+    static string Slash(string path) =>
+        path.EndsWith('/') || path[(path.LastIndexOf('/') + 1)..].Contains('.') ? path : path + "/";
 
     /// <summary>
     /// 新 URL へ。今の corp が知らないパスを b.doany.io の同じパスへ期限なしの 301 で送っているので、

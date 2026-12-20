@@ -51,6 +51,8 @@ public static class GitHubCards
 /// </summary>
 public sealed class Live(HttpClient http, string commentsOrigin, string? githubToken, ILogger logger)
 {
+    public ILogger Logger => logger;
+
     public IReadOnlyDictionary<string, int> Comments { get; private set; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, Repo> Repos { get; private set; } = new Dictionary<string, Repo>();
 

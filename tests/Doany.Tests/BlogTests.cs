@@ -15,7 +15,7 @@ public sealed partial class AppTests
         "/", "/2/", "/about/", "/archive/", "/en/", "/en/2/", "/en/about/", "/en/archive/",
         .. new[] { "audi-coding", "guiubuntunet", "hlsrate", "mstripe", "ntg-ssd", "number", "oss-transfer", "rdsecsdump", "renewal", "svelte-bun-sqlite", "truck" }
             .SelectMany(s => new[] { $"/posts/{s}/", $"/en/posts/{s}/", $"/posts/{s}", $"/blog/{s}", $"/og/{s}.png", $"/og/en/{s}.png" }),
-        "/rss.xml", "/en/rss.xml", "/feed.xml", "/posts/hello/", "/posts/hello", "/blog/hello", "/projects", "/projects/", "/tags", "/tags/", "/tags/Astro",
+        "/rss.xml", "/en/rss.xml", "/feed.xml", "/posts/hello/", "/posts/hello", "/blog/hello", "/projects", "/projects/", "/tags", "/tags/", "/tags/Astro", "/tags/%E8%BB%8A", "/blog/archive", "/en/blog/about", "/static/images/x-card.png", "/static/images/avatar.jpg",
         "/blog", "/blog/", "/blog/page/2", "/posts/wpdevenv/", "/en/posts/wpdevenv/", "/blog/wpdevenv", "/archive/?tag=Astro", "/posts/renewal/?utm_source=x",
     ];
 
@@ -53,6 +53,8 @@ public sealed partial class AppTests
     [DataRow("/og/en/renewal.png", "https://doany.io/blog/og/en/renewal.png?from=b")]
     [DataRow("/tags/%E8%BB%8A", "https://doany.io/blog/archive/?tag=%E8%BB%8A&from=b")]
     [DataRow("/blog/renewal/", "https://doany.io/blog/renewal/?from=b")]
+    [DataRow("/blog/archive", "https://doany.io/blog/archive/?from=b")]
+    [DataRow("/tags/a%26b", "https://doany.io/blog/archive/?tag=a%26b&from=b")]
     [DataRow("/static/images/og.png", "https://doany.io/static/images/og.png?from=b")]
     public async Task 旧ブログの転送先(string path, string location)
     {

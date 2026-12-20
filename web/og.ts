@@ -53,7 +53,15 @@ function frontmatter(raw: string): { title?: string; draft: boolean } {
   return { title: value("title"), draft: value("draft") === "true" };
 }
 
-const footer = await font(FOOTER, 400);
+let footer: ArrayBuffer;
+try {
+  footer = await font(FOOTER, 400);
+} catch (e) {
+  // 字が取れなければ 1 枚も作らない (全部の記事が既定の画像になる)。ビルドは止めない
+  console.warn(`[og] 下の字を取れなかった: ${(e as Error).message}`);
+  mkdirSync(out, { recursive: true });
+  process.exit(0);
+}
 let failed = 0;
 for (const [dir, sub] of [
   ["posts", ""],

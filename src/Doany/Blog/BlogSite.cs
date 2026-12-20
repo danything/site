@@ -91,9 +91,17 @@ public sealed class BlogSite
         {
             do
             {
-                var changed = await live.RefreshComments(keys, ct);
-                if (round++ % 12 == 0 && repos.Count > 0) changed |= await live.RefreshRepos(repos, ct);
-                if (changed) pages = await RenderAll();
+                try
+                {
+                    var changed = await live.RefreshComments(keys, ct);
+                    if (round++ % 12 == 0 && repos.Count > 0) changed |= await live.RefreshRepos(repos, ct);
+                    if (changed) pages = await RenderAll();
+                }
+                catch (Exception e) when (!ct.IsCancellationRequested)
+                {
+                    // 思わぬ値などで止まらないよう、ログに出して次の回へ (前の値のまま)
+                    live.Logger.LogError(e, "ブログの取り直しに失敗した");
+                }
             } while (await timer.WaitForNextTickAsync(ct));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

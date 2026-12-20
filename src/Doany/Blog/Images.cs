@@ -7,7 +7,7 @@ public sealed record ImageInfo(int Width, int Height, string? SrcSet);
 
 /// <summary>
 /// 記事の画像 (wwwroot/static/images/blog/)。縦横は起動時に WebP の頭から読む。
-/// 縮めた版 (&lt;名前&gt;-400w.webp・-800w・-1600w。元より狭いものだけ) は scripts/blog-images.sh で作ってコミットしておく
+/// 縮めた版 (&lt;名前&gt;-400w.webp・-800w・-1600w。元より狭いものだけ) は web/images.ts で作ってコミットしておく
 /// </summary>
 public sealed class Images
 {
