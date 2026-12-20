@@ -303,7 +303,8 @@ dl {
   --pico-box-shadow: none;
 }
 
-:where(.bar, .item, .feature, .tile, .ysg-center) :where(a.button, button):hover {
+:where(.bar, .item, .feature, .tile, .ysg-center)
+  :where(a.button, button):hover:not(:disabled) {
   --pico-background-color: var(--doa-hover-soft);
 }
 
