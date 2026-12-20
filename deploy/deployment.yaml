@@ -53,6 +53,22 @@ spec:
                   name: corp-secrets
                   key: twenty-api-key
                   optional: true
+            # ブログのコメントの数を聞く yosegaki。クラスタの中から直接つなぐ (置き場を移したら namespace を直す)
+            - name: BLOG_COMMENTS_URL
+              value: http://yosegaki.blog.svc:3000
+            # 下書きを見る鍵と、GitHub カードの数字を取る権限なしのトークン。Secret に無ければその機能だけ止まる
+            - name: BLOG_PREVIEW_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: corp-secrets
+                  key: blog-preview-token
+                  optional: true
+            - name: BLOG_GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: corp-secrets
+                  key: blog-github-token
+                  optional: true
             # タスクの担当 (Twenty のワークスペースのメンバー info@doany.io)
             - name: TWENTY_ASSIGNEE_ID
               value: 765420f9-76d3-463f-9afc-635176dcbc8b

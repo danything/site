@@ -19,11 +19,19 @@ public sealed class Highlighter
     /// <summary>フェンスの言語名 → 文法のスコープ</summary>
     static readonly Dictionary<string, string> Scopes = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["yaml"] = "source.yaml", ["yml"] = "source.yaml",
-        ["shell"] = "source.shell", ["bash"] = "source.shell", ["sh"] = "source.shell",
-        ["js"] = "source.js", ["javascript"] = "source.js",
-        ["ts"] = "source.ts", ["typescript"] = "source.ts",
-        ["json"] = "source.json", ["html"] = "text.html.basic", ["css"] = "source.css", ["dockerfile"] = "source.dockerfile",
+        ["yaml"] = "source.yaml",
+        ["yml"] = "source.yaml",
+        ["shell"] = "source.shell",
+        ["bash"] = "source.shell",
+        ["sh"] = "source.shell",
+        ["js"] = "source.js",
+        ["javascript"] = "source.js",
+        ["ts"] = "source.ts",
+        ["typescript"] = "source.ts",
+        ["json"] = "source.json",
+        ["html"] = "text.html.basic",
+        ["css"] = "source.css",
+        ["dockerfile"] = "source.dockerfile",
     };
 
     /// <summary>色を付けない言語名 (これら以外の知らない名前は起動時に落とす)</summary>
@@ -195,9 +203,14 @@ public sealed class Highlighter
     {
         static readonly Dictionary<string, string> Files = new()
         {
-            ["source.yaml"] = "yaml", ["source.shell"] = "shellscript", ["source.js"] = "javascript",
-            ["source.ts"] = "typescript", ["source.json"] = "json", ["text.html.basic"] = "html",
-            ["source.dockerfile"] = "docker", ["source.css"] = "css",
+            ["source.yaml"] = "yaml",
+            ["source.shell"] = "shellscript",
+            ["source.js"] = "javascript",
+            ["source.ts"] = "typescript",
+            ["source.json"] = "json",
+            ["text.html.basic"] = "html",
+            ["source.dockerfile"] = "docker",
+            ["source.css"] = "css",
         };
 
         static StreamReader Open(string name) =>

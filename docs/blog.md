@@ -92,8 +92,6 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 
 ## 移す順
 
-corp の .NET 版 (リポジトリは danything/site に改名) が本番に出た後に始める。
-
 1. site に Blog を入れる PR (site は squash だけなので記事の履歴は持たない。履歴は blog リポジトリに残る)。CI のワークフローは別の PR で後から足す (ニュースレターが全記事を新着と見ないように)。`b.doany.io`・`/posts/` の直書きは新 URL に直し、英訳の `sourceHash` も同じコミットで計算し直す (`translate-status` が 0 件のときに)
 2. b.doany.io の HTTPRoute を site の `deploy/` に足す PR をマージし、同期を確かめてから blog リポジトリの Deployment・Service・HTTPRoute を外す PR をマージ (yosegaki のものは残す。1 と同じ日に続けて)
 3. 本番で確かめる (全ページ・転送・RSS・サイトマップ)
@@ -103,7 +101,7 @@ corp の .NET 版 (リポジトリは danything/site に改名) が本番に出�
 
 ## CI
 
-blog から移す: 翻訳 (translate)・ニュースレター・Zenn 同期・リンク切れ (lychee)・a11y (axe)・RSS の `feed` ブランチ。スクリプトは C# のファイル 1 つで書く (`dotnet run scripts/x.cs`) か、Bun のままにするかを移すときに数で決める (短い方)。
+blog から移す: 翻訳 (translate)・ニュースレター・Zenn 同期・リンク切れ (lychee)・a11y (axe)・RSS の `feed` ブランチ。スクリプトは TS のまま `web/` に置き、Bun で動かす (画面の TS と同じ検査を通す)。`feed` と a11y は CI でアプリを起動してそこから取る (本番は Cloudflare が Actions を止めるので取らない)。
 
 ## 依存
 
@@ -111,5 +109,5 @@ blog から移す: 翻訳 (translate)・ニュースレター・Zenn 同期・�
 
 - Markdig (Markdown)
 - TextMateSharp 本体 (コードの色付け。AOT・警告 0 で動くのを試作で確認)。文法とテーマは shiki と同じ tm-grammars・tm-themes から使う言語の分だけ埋め込む。`console` は `$ ` の行だけ shell で色を付ける
-- OG 画像は今の takumi を Docker のビルドの段 (Bun) で公開する記事ごとに描き、`wwwroot/blog/og/` に入れる。サーバーは描かない
+- OG 画像は今の takumi (`web/og.ts`) を Docker のビルドの段 (Bun) で公開する記事ごとに描き、`wwwroot/blog/og/` に入れる。サーバーは描かない。記事の画像の幅違い (srcset) は `web/images.ts` で作ってコミットする
 - フロントマターは自前 (平らな `key: value` と配列だけ)

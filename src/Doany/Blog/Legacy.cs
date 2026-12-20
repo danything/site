@@ -46,9 +46,11 @@ public static partial class Legacy
         string L(string p) => Langs.LocaleUrl(p, lang);
         var parts = t.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
-        // 一覧 (トップ・ページ送り)。doany.io の / と /en/ は corp のトップなので b.doany.io だけ
-        if (parts.Length == 0 || (parts.Length == 1 && parts[0].All(char.IsAsciiDigit)))
+        // 一覧 (トップ・ページ送り)。doany.io の / と /en/ は corp のトップなので、トップだけ b.doany.io に限る
+        if (parts.Length == 0)
             return oldHost ? To(oldHost, path, L("/blog/"), query) : null;
+        if (parts.Length == 1 && parts[0].All(char.IsAsciiDigit))
+            return To(oldHost, path, L("/blog/"), query);
         switch (parts)
         {
             case ["blog"]:
