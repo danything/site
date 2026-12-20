@@ -297,7 +297,8 @@
     background: linear-gradient(
       to top,
       color-mix(in srgb, var(--doa-video) 82%, transparent),
-      color-mix(in srgb, var(--doa-video) 55%, transparent) calc(100% - var(--hero-fade)),
+      color-mix(in srgb, var(--doa-video) 55%, transparent)
+        calc(100% - var(--hero-fade)),
       transparent
     );
 
