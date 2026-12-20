@@ -1,0 +1,42 @@
+# コメントの PVC (pvc.yaml) を VolSync で R2 に取り (ReplicationSource)、PVC を作るときに埋める (ReplicationDestination comments-dst)。
+# リポジトリは `<bucket>/volsync/corp/comments`、その Secret (volsync-comments) は secrets.sops.yaml。取り方・時刻は danything/gitops の deploy/volsync/application.yaml
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: comments
+  namespace: corp
+spec:
+  sourcePVC: comments
+  trigger:
+    schedule: "15 19 * * *"
+  restic:
+    repository: volsync-comments
+    copyMethod: Snapshot
+    retain: {daily: 7, weekly: 4, monthly: 6}
+    moverSecurityContext: {runAsUser: 0, runAsGroup: 0}
+    moverResources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 1Gi}}
+---
+# 戻す側 (populator)。PVC comments の dataSourceRef がこれを指すので、PVC を新しく作ると、ここが最後に戻した中身で埋めてから渡す。
+# 今ある PVC には効かない。作られたときと trigger.manual を変えたときに 1 回だけ戻す。
+# 最初は前のコメントサーバー yosegaki のリポジトリ (`<bucket>/volsync/blog/yosegaki-db`。Secret volsync-comments-import) から取り込む。
+# こちらのリポジトリに 1 回取れたら、repository を volsync-comments に替えて volsync-comments-import を消す
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationDestination
+metadata:
+  name: comments-dst
+  namespace: corp
+spec:
+  trigger:
+    manual: import-yosegaki-2026-12-20
+  restic:
+    repository: volsync-comments-import
+    copyMethod: Snapshot
+    capacity: 1Gi
+    accessModes: [ReadWriteOnce]
+    storageClassName: local-path
+    moverSecurityContext: {runAsUser: 0, runAsGroup: 0}
+    # 作業用の PVC (volsync-<名前>-dest) は残す。戻した中身のスナップショットはその LV の上にあり、消すと PV が消えずに残り続ける
+    # (gitops の deploy/volsync/application.yaml)。戻し直すときは、戻す時点に無いファイルを消してから入れる
+    cleanupTempPVC: false
+    enableFileDeletion: true
+    cleanupCachePVC: true
