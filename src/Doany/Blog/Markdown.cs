@@ -207,7 +207,8 @@ public sealed partial class Markdown(Highlighter highlighter, Images images)
 
         static void Pre(HtmlRenderer renderer, string[] lines, int from, int to)
         {
-            renderer.Write("<pre tabindex=\"0\"><code>");
+            // 閉じた <details> の中は数えられないので、前の行の数から始める
+            renderer.Write(from > 0 ? $"<pre tabindex=\"0\" style=\"counter-set:line {from}\"><code>" : "<pre tabindex=\"0\"><code>");
             for (var i = from; i < to; i++) renderer.Write("<span class=\"line\">").Write(lines[i]).Write("</span>");
             renderer.Write("</code></pre>");
         }

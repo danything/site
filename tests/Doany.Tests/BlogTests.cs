@@ -66,6 +66,7 @@ public sealed partial class AppTests
     [DataRow("/en/posts/renewal/", "https://doany.io/en/blog/renewal/")]
     [DataRow("/about/", "https://doany.io/blog/about/")]
     [DataRow("/blog/renewal", "/blog/renewal/")]
+    [DataRow("/2/", "https://doany.io/blog/")]
     public async Task 旧パスはdoanyioでも1回で着く(string path, string location)
     {
         using var http = await Start();
@@ -74,6 +75,16 @@ public sealed partial class AppTests
         Assert.AreEqual(location, res.Headers.Location!.OriginalString);
         using var next = await Get(http, new Uri(new Uri("https://doany.io"), location).PathAndQuery);
         Assert.AreEqual(HttpStatusCode.OK, next.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task 折りたたみの後の行番号は続きから()
+    {
+        using var http = await Start();
+        using var res = await Get(http, "/blog/audi-coding/");
+        var html = await Text(res);
+        Assert.Contains("<details class=\"code-fold\"><summary>11 行を折りたたみ</summary><pre tabindex=\"0\" style=\"counter-set:line 5\">", html);
+        Assert.Contains("</details><pre tabindex=\"0\" style=\"counter-set:line 16\">", html);
     }
 
     [TestMethod]

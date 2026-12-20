@@ -398,7 +398,7 @@
   }
 }
 
-/* コード。行番号は CSS のカウンタ (折りたたんだ所をまたいで続く) */
+/* コード。行番号は CSS のカウンタ (折りたたみの後の <pre> はアプリが counter-set で続きから始める) */
 .code {
   position: relative;
   margin: var(--doa-space-4) 0;
