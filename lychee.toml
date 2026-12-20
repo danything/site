@@ -1,0 +1,42 @@
+# 記事 (blog/posts/*.md・blog/about.md) の外部リンクの死活確認の設定。
+# .github/workflows/links.yml から使う。手元では `lychee --config lychee.toml 'blog/posts/*.md'` で同じことができる。
+
+# --- 何を調べるか ---
+# http(s) のリンクだけを見る
+scheme = ["https", "http"]
+# /blog/... や /static/... のようなサイト内のリンク (ルート相対) は、解決できないと
+# エラーになるので doany.io を基準に URL にしてから、下の exclude で外す
+# (サイト内のリンクはアプリのテストと a11y.yml で確かめる)
+base_url = "https://doany.io"
+include_mail = false
+# コードブロックの中の URL (例示やコマンド) は見ない
+include_verbatim = false
+# localhost・127.0.0.1・社内向けアドレスは見ない
+exclude_all_private = true
+
+exclude = [
+  # サイト内のリンク (このアプリが返すもの。Cloudflare が Actions からのアクセスを止めることもある。
+  # サブドメインの別サービスは外部リンクとして調べる)
+  '^https?://(b\.)?doany\.io(/|$)',
+  # 例示用のドメイン
+  '^https?://([^/]+\.)?example\.(com|net|org)',
+  '^https?://[^/]+\.(example|invalid|test|localhost)(/|:|$)',
+  # ボットには 403 を返すサイト (ブラウザでは開ける)
+  '^https?://(www\.)?mhhauto\.com',
+  # 海外 (GitHub Actions のランナー) からは 403 を返すサイト (国内からは開ける)
+  '^https?://www\.jidoushatouroku-portal\.mlit\.go\.jp',
+]
+
+# --- リクエスト ---
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 (lychee; +https://github.com/danything/site)"
+timeout = 30
+max_retries = 3
+retry_wait_time = 5
+max_redirects = 10
+max_concurrency = 8
+host_concurrency = 2
+host_request_interval = "500ms"
+# 429 (アクセスが多すぎる) は相手の都合なのでリンク切れ扱いにしない。
+# 403 は本当に消えた (権限がなくなった) 場合もあるので受け入れず、ボットを弾くと
+# わかっているサイトだけを上の exclude に足す
+accept = ["100..=103", "200..=299", "429"]
