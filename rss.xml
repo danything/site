@@ -73,7 +73,7 @@
 &lt;li&gt;prerender(裏で描画まで済ませる)は&lt;code&gt;moderate&lt;/code&gt;(PCではマウスを0.2秒ほど乗せたとき)&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;旧ブログはprerenderも&lt;code&gt;eager&lt;/code&gt;にしていたのですが、裏で描く回数が多くCPUと通信を使うので、少し長く乗せたとき(&lt;code&gt;moderate&lt;/code&gt;)に絞りました。&lt;br /&gt;
-読まないものもあります。検索は先読みしていなくて、お問い合わせはprefetchだけです。お問い合わせを裏で描くとボット対策(Turnstile)の枠が開く前に作られて、開いた頃にはトークンの有効期限が切れていることがあるためです。コメント欄の埋め込みも、裏で描いている間は読まずにページが開かれてから読みます。&lt;/p&gt;
+読まないものもあります。検索は先読みしていなくて、お問い合わせはprefetchだけです。お問い合わせを裏で描くとボット対策(Turnstile)の枠が開く前に作られて、開いた頃にはトークンの有効期限が切れていることがあるためです。コメント欄も、裏で描いている間は読まずにページが開かれてから読みます。&lt;/p&gt;
 &lt;/section&gt;
 &lt;section&gt;
 &lt;h3 id=&quot;view-transitionsに関して&quot;&gt;View Transitionsに関して&lt;a class=&quot;anchor&quot; href=&quot;#view-transitions%E3%81%AB%E9%96%A2%E3%81%97%E3%81%A6&quot; aria-hidden=&quot;true&quot; tabindex=&quot;-1&quot;&gt;#&lt;/a&gt;&lt;/h3&gt;
