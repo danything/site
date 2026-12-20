@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-# doany.io のイメージ。ASP.NET Core (dotnet/) を Native AOT で 1 つの実行ファイルにする。
+# doany.io のイメージ。ASP.NET Core (src/) を Native AOT で 1 つの実行ファイルにする。
 #
 #   docker build -t site .
 #   docker build --target test .   # 単体テストだけ
@@ -14,7 +14,9 @@ WORKDIR /src
 # renovate: datasource=npm depName=@sveti/blades
 ARG BLADES_VERSION=3.1.4
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
-COPY dotnet/ ./
+COPY Directory.Build.props Doany.slnx global.json ./
+COPY src/ ./src/
+COPY tests/ ./tests/
 RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
  && cat variables.css layout/document.css content/typography.css content/link.css content/button.css content/misc.css utilities.css > /src/src/Doany/wwwroot/assets/blades.css \
  && cp forms/basics.css /src/src/Doany/wwwroot/assets/blades-forms.css \
