@@ -1,7 +1,6 @@
 # 英訳の決まり
 
 `blog/posts/<slug>.md`(日本語)を英訳して `blog/posts-en/<slug>.md` に置く。
-`blog/about.md` は `blog/about-en.md` に置く。
 CI(`.github/workflows/translate.yml`)も手で訳すときもこの決まりに従う。
 
 ## frontmatter

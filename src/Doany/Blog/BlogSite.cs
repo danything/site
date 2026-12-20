@@ -89,7 +89,6 @@ public sealed class BlogSite
         var last = posts.All.Where(p => !p.Draft).Select(p => p.LastModified).DefaultIfEmpty().Max();
         yield return new("/blog/", Langs.All, last);
         yield return new("/blog/archive/", Langs.All, last);
-        yield return new("/blog/about/", Langs.All);
         foreach (var ja in posts.Published(Lang.Ja))
             yield return new($"/blog/{ja.Slug}/", posts.Find(ja.Slug, Lang.En) is { Draft: false } ? Langs.All : [Lang.Ja], ja.LastModified);
     }
@@ -185,7 +184,6 @@ public sealed class BlogSite
             var t = BlogText.Of(lang);
             var cards = posts.Published(lang).Select(Card).ToList();
             result.Pages[Langs.LocaleUrl("/blog/", lang)] = Served.Html(await Render(BlogList.Create(new(Page(lang, "/blog/"), t, cards))));
-            result.Pages[Langs.LocaleUrl("/blog/about/", lang)] = Served.Html(await Render(BlogAbout.Create(new(Page(lang, "/blog/about/"), t, posts.Abouts[lang]))));
 
             var tags = Count(cards.SelectMany(c => c.Post.Tags));
             var categories = Count(cards.Where(c => c.Post.Category is not null).Select(c => c.Post.Category!));
@@ -368,7 +366,7 @@ public sealed class BlogSite
             w.WriteStartObject("author");
             w.WriteString("@type", "Person");
             w.WriteString("name", m.T.Author);
-            w.WriteString("url", Site.Origin + Langs.LocaleUrl("/blog/about/", p.Lang));
+            w.WriteString("url", Site.Origin + Langs.LocaleUrl(Site.Profile, p.Lang));
             w.WriteEndObject();
             w.WriteString("license", LicenseUrl);
             if (p.Tags.Length > 0)

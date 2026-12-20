@@ -304,7 +304,7 @@ public sealed partial class Text
         Company = new()
         {
             Title = "事業者情報",
-            Description = "Doa の屋号・所在地・古物商許可などと、代表のプロフィールです。",
+            Description = "Doa の屋号・所在地・古物商許可などです。",
             TradeName = "屋号",
             Representative = "代表",
             RepresentativeName = "丸山 竜輝（まるやま りゅうき）",
@@ -320,8 +320,18 @@ public sealed partial class Text
         },
         Profile = new()
         {
-            Title = "代表のプロフィール",
-            Lead = "代表 丸山 竜輝の経歴と資格です。",
+            Title = "プロフィール",
+            Description = "Doa の代表 丸山 竜輝の紹介と、経歴・資格です。",
+            Intro =
+            [
+                "Web エンジニアです。個人事業「Doa」として、Web 開発やサイト制作、中古車まわりのご相談をお受けしています。いまは複数の取引先から、SRE や開発の業務委託を受けています。",
+                "車は趣味が高じて古物商許可を取り、中古車の業者オークションにも加盟しています。",
+            ],
+            Blog = "Linux やネットワーク、Web アプリの開発から、車のコーディングや登録手続きまで、実際に試して分かったことを{link}に書き留めています。",
+            BlogLink = "ブログ",
+            Links = "SNS",
+            CompanyTitle = "代表のプロフィール",
+            CompanySummary = "代表 丸山 竜輝の経歴と資格は{link}に載せています。",
             CareerTitle = "経歴",
             Present = "現在",
             Career = new()
@@ -344,7 +354,7 @@ public sealed partial class Text
                 ["doa"] = new()
                 {
                     Title = "Doa を個人事業として開業",
-                    Body = "受託開発と、自社サービスの開発・運営。",
+                    Body = "受託開発と、自社サービスの開発・運営。いまは複数の取引先の SRE・開発を業務委託で担当。",
                 },
                 ["payment"] = new()
                 {
@@ -364,7 +374,7 @@ public sealed partial class Text
                 ["autoParts"] = new()
                 {
                     Title = "自動車部品を扱う会社",
-                    Body = "部品販売 SaaS の開発を業務委託で始め、2026年6月から正社員。API（Laravel）、フロントエンド（React / TypeScript）、インフラ（AWS CloudFormation）、データ連携（Python）を担当。",
+                    Body = "部品販売 SaaS の開発を業務委託で始め、2026年6月から11月まで正社員。API（Laravel）、フロントエンド（React / TypeScript）、インフラ（AWS CloudFormation）、データ連携（Python）を担当。",
                 },
                 ["transport"] = new()
                 {

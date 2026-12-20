@@ -481,5 +481,25 @@ public sealed partial class AppTests
         var xml = await Text(await Get(http, "/sitemap-0.xml"));
         Assert.Contains("<loc>https://doany.io/en/works/</loc><xhtml:link rel=\"alternate\" hreflang=\"ja\" href=\"https://doany.io/works/\"/><xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"https://doany.io/en/works/\"/><xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"https://doany.io/works/\"/>", xml);
         Assert.DoesNotContain("thanks", xml);
+        Assert.Contains("<loc>https://doany.io/profile/</loc>", xml);
+        Assert.DoesNotContain("/blog/about/", xml);
+    }
+
+    [TestMethod]
+    [DataRow("/profile/", "丸山 竜輝")]
+    [DataRow("/en/profile/", "Ryuki Maruyama")]
+    public async Task プロフィールはProfilePageの印を付ける(string path, string name)
+    {
+        using var http = await Start();
+        using var res = await Get(http, path);
+        Assert.AreEqual(HttpStatusCode.OK, res.StatusCode);
+        var html = await Text(res);
+        Assert.Contains("<meta property=\"og:type\" content=\"profile\">", html);
+        var json = Regex.Match(html, "<script type=\"application/ld\\+json\">(.+?)</script>").Groups[1].Value;
+        using var ld = JsonDocument.Parse(json);
+        Assert.AreEqual("ProfilePage", ld.RootElement.GetProperty("@type").GetString());
+        var person = ld.RootElement.GetProperty("mainEntity");
+        Assert.AreEqual(name, person.GetProperty("name").GetString());
+        Assert.AreEqual("https://doany.io" + path, person.GetProperty("url").GetString());
     }
 }

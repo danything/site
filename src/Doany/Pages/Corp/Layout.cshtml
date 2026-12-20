@@ -71,6 +71,7 @@
 }
 </ul>
 <p><a href="@p.L("/company/")">@t.Nav.Company</a> ·
+<a href="@p.L(Site.Profile)">@t.Profile.Title</a> ·
 <a href="@p.L("/privacy/")">@t.Footer.Privacy</a> ·
 @t.Footer.Tokushoho:
 @foreach (var (s, i) in Site.Services.Where(s => s.Legal).Select((s, i) => (s, i)))
