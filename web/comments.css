@@ -58,7 +58,7 @@
 
 /*
  * ボタン。土台 (site.css) の主のボタンのまま使うのは「送信」(.ysg-btn-primary) だけ。ほかは控え (平らで、乗せたら薄い地)。
- * 欄とボタンは同じ高さ (土台のボタンの min-height)
+ * 欄とボタンは同じ高さ (--doa-btn-h)
  */
 .ysg-btn {
   margin: 0;
@@ -81,7 +81,7 @@
 .ysg-textarea {
   width: 100%;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: var(--doa-btn-h);
   margin: 0;
   padding: var(--doa-space-2) var(--doa-space-3);
   border: 0;
@@ -319,7 +319,7 @@ a.ysg-name:hover {
 
 .ysg-act,
 .ysg-tab {
-  min-height: 2.5rem;
+  min-height: var(--doa-btn-h-sm);
   margin: 0;
   padding: var(--doa-space-1) var(--doa-space-2);
   border: 0;

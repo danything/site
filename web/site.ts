@@ -57,8 +57,22 @@ for (const button of document.querySelectorAll<HTMLElement>(
     const modes = themeOrder();
     const next =
       modes[(modes.indexOf(currentTheme()) + 1) % modes.length] ?? "auto";
-    if (next === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = next;
+    const apply = () => {
+      if (next === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = next;
+    };
+    /*
+     * 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite、
+     * 種類 (types) を知らないブラウザ (CSS の :active-view-transition-type も効かない) ではすぐ替える
+     */
+    if (
+      "ViewTransition" in window &&
+      "types" in ViewTransition.prototype &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !("lite" in document.documentElement.dataset)
+    )
+      document.startViewTransition({ update: apply, types: ["theme"] });
+    else apply();
     try {
       if (next === "auto") localStorage.removeItem("theme");
       else localStorage.setItem("theme", next);
