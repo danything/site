@@ -72,7 +72,7 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 | --- | --- |
 | `/`・`/<数字>/`・`/blog`・`/blog/page/<n>` | `/blog/` |
 | `/posts/<s>`・`/blog/<s>` (今ある slug) | `/blog/<s>/` |
-| `/posts/hello`・`/blog/hello` | `/blog/renewal/` |
+| `/posts/hello`・`/blog/hello`・`/posts/renewal`・`/blog/renewal` | `/blog/blog-on-dotnet/` (書き直した記事。`Legacy.Moved`) |
 | `/archive/`・`/tags` | `/blog/archive/` |
 | `/about/`・`/projects` | `/blog/about/` |
 | `/rss.xml`・`/feed.xml` | `/blog/rss.xml` |
