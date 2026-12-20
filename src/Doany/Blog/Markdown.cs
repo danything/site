@@ -37,6 +37,9 @@ public sealed record Rendered(string Html, IReadOnlyList<Heading> Headings, stri
 /// </summary>
 public sealed partial class Markdown(Highlighter highlighter, Images images)
 {
+    /// <summary>記事の画像の縦横と縮めた版 (記事の頭の画像と一覧のサムネイルにも使う)</summary>
+    public Images Images => images;
+
     readonly MarkdownPipeline pipeline = new MarkdownPipelineBuilder()
         .UsePipeTables()
         .UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)

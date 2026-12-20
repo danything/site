@@ -1,11 +1,16 @@
 @inherits RazorSlice<CardModel>
-@* 記事の 1 件 (一覧・アーカイブ・検索・関連記事)。Snippet があれば説明の代わりに出す (検索の抜粋。エスケープ済み) *@
+@* 記事の 1 件 (一覧・アーカイブ・検索・関連記事)。Snippet があれば説明の代わりに出す (検索の抜粋。エスケープ済み)。
+	画像のある記事だけ横に小さなサムネイル (飾りなので alt は空。画像の無い記事に題入りの OG 画像は出さない) *@
 @{
 	var p = Model.Page;
 	var t = Model.T;
 	var post = Model.Card.Post;
 }
 <article class="post-card">
+@if (post.Image is { } image)
+{
+<img class="post-thumb" src="@image" srcset="@post.ImageInfo?.SrcSet" sizes="@(post.ImageInfo?.SrcSet is null ? null : Images.ThumbSizes)" width="@post.ImageInfo?.Width" height="@post.ImageInfo?.Height" alt="" loading="lazy" decoding="async">
+}
 <h2><a href="@post.Path">@post.Title</a></h2>
 <p class="post-meta muted"><time datetime="@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</time>
 @if (post.Category is { } c)

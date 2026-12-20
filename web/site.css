@@ -104,6 +104,12 @@
   --doa-float: color-mix(in srgb, var(--doa-pop) 92%, transparent);
   --doa-err: #d93526;
   --doa-err-text: light-dark(#9b2318, #f38f79);
+  /* 画像の上の字 (ブログの記事の hero)。denpa の映像の上と同じで、テーマで変えない */
+  --doa-video: #000;
+  --doa-on-video: #fff;
+  --doa-video-panel: #17191e;
+  /* 字の小さな影 (denpa の --dp-on-video-ink の drop-shadow と同じ値を text-shadow で) */
+  --doa-on-video-ink: 0 1px 2px rgb(0 0 0 / 0.6);
 
   --pico-background-color: var(--doa-bg);
   --pico-color: var(--doa-fg);

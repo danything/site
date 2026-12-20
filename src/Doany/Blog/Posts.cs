@@ -5,8 +5,9 @@ namespace Doany.Blog;
 
 /// <summary>記事 1 本 (1 つの言語)</summary>
 /// <param name="SourceHash">英訳: 頭の sourceHash。日本語: 原文ファイルの SHA-256 の先頭 16 文字 (英訳が追いついているかを見る)</param>
+/// <param name="ImageInfo">Image の縦横と srcset (wwwroot に無い画像は null)</param>
 public sealed record Post(string Slug, Lang Lang, string Title, DateOnly Published, DateOnly? Updated, bool Draft, string Description,
-    string? Image, string[] Tags, string? Category, string? SourceHash, Rendered Body, int Words)
+    string? Image, string[] Tags, string? Category, string? SourceHash, Rendered Body, int Words, ImageInfo? ImageInfo)
 {
     /// <summary>新 URL のパス (/blog/x/・/en/blog/x/)</summary>
     public string Path => Langs.LocaleUrl($"/blog/{Slug}/", Lang);
@@ -107,7 +108,8 @@ public sealed class Posts
         var rendered = markdown.Render(body, lang);
         return new(slug, lang, title, Date(head["published"]) ?? throw new FormatException("published が無い"), Date(head["updated"]),
             head["draft"] == "true", head["description"] ?? "", head["image"] is { Length: > 0 } image ? image : null,
-            head.List("tags"), head["category"] is { Length: > 0 } c ? c : null, head["sourceHash"], rendered, Words.Count(rendered.Text));
+            head.List("tags"), head["category"] is { Length: > 0 } c ? c : null, head["sourceHash"], rendered, Words.Count(rendered.Text),
+            head["image"] is { Length: > 0 } src ? markdown.Images.Get(src) : null);
     }
 
     static DateOnly? Date(string? s) => string.IsNullOrEmpty(s) ? null : DateOnly.ParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture);

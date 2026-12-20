@@ -1,7 +1,7 @@
 @inherits RazorSlice<PostModel>
 @implements IUsesLayout<Layout, LayoutModel>
 @*
-	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → 書き手 →
+	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (画像があれば画像に題を重ねる hero。題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → 書き手 →
 	シェア (とライセンスの 1 行)・応援 → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。目次・コピー・拡大表示は blog.js
 *@
 @functions {
@@ -28,7 +28,17 @@
 }
 <article class="post" id="top">
 <header class="post-head">
+@if (post.Image is { } image)
+{
+<div class="post-hero">
+<img src="@image" srcset="@post.ImageInfo?.SrcSet" sizes="@(post.ImageInfo?.SrcSet is null ? null : Images.Sizes)" width="@post.ImageInfo?.Width" height="@post.ImageInfo?.Height" alt="" decoding="async" fetchpriority="high">
 <h1>@post.Title</h1>
+</div>
+}
+else
+{
+<h1>@post.Title</h1>
+}
 <p class="post-meta muted">
 <span>@t.Published <time datetime="@post.Published.ToString("yyyy-MM-dd", inv)">@post.Published.ToString("yyyy-MM-dd", inv)</time></span>
 @if (post.Updated is { } u)
@@ -57,10 +67,6 @@
 @if (post.Lang == Lang.En)
 {
 <p class="notice">@t.Translated <a href="@Langs.LocaleUrl(Langs.StripLang(post.Path), Lang.Ja)" hreflang="ja" lang="ja">@t.ReadOriginal</a>@if (Model.Outdated){<br>@t.Outdated}</p>
-}
-@if (post.Image is { } image)
-{
-<img class="post-cover" src="@image" alt="" decoding="async" fetchpriority="high">
 }
 </header>
 <div class="post-body">

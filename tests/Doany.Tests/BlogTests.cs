@@ -194,6 +194,28 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    [DataRow("")]
+    [DataRow("/en")]
+    public async Task 画像のある記事はheroと一覧のサムネイル(string lang)
+    {
+        using var http = await Start();
+        var post = await Text(await Get(http, $"{lang}/blog/truck/"));
+        var hero = Regex.Match(post, "<div class=\"post-hero\">\\s*<img ([^>]+)>\\s*<h1>", RegexOptions.Singleline);
+        Assert.IsTrue(hero.Success, "hero が無い");
+        foreach (var a in new[] { "fetchpriority=\"high\"", "decoding=\"async\"", "width=\"", "height=\"", "srcset=\"/static/images/blog/br90-400w.webp 400w" })
+            Assert.Contains(a, hero.Groups[1].Value);
+        Assert.DoesNotContain("post-hero", await Text(await Get(http, $"{lang}/blog/dotnet-aot-sqlite/")));
+
+        var list = await Text(await Get(http, $"{lang}/blog/"));
+        var thumbs = Regex.Matches(list, "<img class=\"post-thumb\" ([^>]+)>");
+        Assert.HasCount(1, thumbs);
+        Assert.Contains("src=\"/static/images/blog/br90.webp\"", thumbs[0].Value);
+        Assert.Contains("loading=\"lazy\"", thumbs[0].Value);
+        Assert.Contains("alt=\"\"", thumbs[0].Value);
+        Assert.DoesNotContain("/blog/og/", list);
+    }
+
+    [TestMethod]
     public async Task 検索はサーバーで探す()
     {
         using var http = await Start();
