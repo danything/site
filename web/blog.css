@@ -299,6 +299,12 @@
       color-mix(in srgb, var(--doa-video) 55%, transparent) calc(100% - 2.5rem),
       transparent
     );
+
+    /* 狭い画面では題名が絵の大半を覆うので小さく */
+    @media (width < 560px) {
+      padding: 1.5rem var(--doa-space-3) var(--doa-space-3);
+      font-size: var(--doa-text-xl);
+    }
   }
 }
 
