@@ -145,6 +145,43 @@
   }
 }
 
+.post-thumb {
+  width: clamp(6rem, 25vw, 10rem);
+  height: auto;
+  border-radius: var(--doa-radius-lg);
+}
+
+/*
+ * 画像のある記事は、題と日付の右に小さなサムネイル (枠も影も付けない)。説明とタグは下に全幅で続ける (狭い画面で字の列を細らせない)。
+ * 画像が題と日付より高いときは、余りを日付の下に回す (題と日付の間を空けない)
+ */
+.post-card:where(:has(> .post-thumb)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--doa-space-4);
+
+  & > * {
+    grid-column: 1 / -1;
+  }
+
+  & > h2,
+  & > .post-meta {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  & > .post-thumb {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* グリッドでは余白が重ならないので、説明とタグの間を流れのときと同じにする */
+  & > .post-summary {
+    margin-bottom: 0;
+  }
+}
+
 /* ---- アーカイブ ---- */
 .archive-filters {
   display: grid;
@@ -204,12 +241,56 @@
   }
 }
 
-.post-cover {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: var(--doa-space-4);
+/*
+ * 画像のある記事の頭 (hero)。画像の下端に題を重ね、裏に denpa の映像の操作バー (ControlBar) と同じ黒い影を敷く (テーマで変えない)。
+ * 影の濃さの段は denpa と同じ (82%・55%・透明)。55% の所を字の上端 (上の余白の下) に置き、字はどれも 55% 以上の黒の上に乗せる
+ * (真っ白な画像の上でも 4.5:1)。画像と題は同じマスに重ね、題が長いと画像の方を伸ばして切り抜く (はみ出さない)
+ */
+.post-hero {
+  display: grid;
+  margin-block: var(--doa-space-6) var(--doa-space-3);
+  overflow: hidden;
   border-radius: var(--doa-radius-lg);
+  background: var(--doa-video);
+
+  & > img,
+  & > h1 {
+    grid-area: 1 / 1;
+  }
+
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & h1 {
+    align-self: end;
+    margin: 0;
+    padding: 2.5rem var(--doa-space-4) var(--doa-space-4);
+    color: var(--doa-on-video);
+    text-shadow: var(--doa-on-video-ink);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--doa-video) 82%, transparent),
+      color-mix(in srgb, var(--doa-video) 55%, transparent) calc(100% - 2.5rem),
+      transparent
+    );
+  }
+}
+
+/* 透かしを減らす設定では影を濃くする (denpa と同じ) */
+@media (prefers-reduced-transparency: reduce) {
+  .post-hero h1 {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--doa-video-panel) 95%, transparent),
+      color-mix(in srgb, var(--doa-video-panel) 85%, transparent)
+        calc(100% - 2.5rem),
+      transparent
+    );
+  }
 }
 
 .notice {

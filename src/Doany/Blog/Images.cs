@@ -17,6 +17,9 @@ public sealed class Images
     /// <summary>本文の幅に合わせた sizes (今のブログと同じ考え。本文は最大 48rem)</summary>
     public const string Sizes = "(min-width: 52rem) 768px, calc(100vw - 2rem)";
 
+    /// <summary>一覧のサムネイルの sizes (blog.css の .post-thumb の幅と同じ)</summary>
+    public const string ThumbSizes = "10rem";
+
     readonly Dictionary<string, ImageInfo> infos = new(StringComparer.Ordinal);
 
     public Images(string webRoot)
