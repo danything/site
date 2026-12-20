@@ -1,4 +1,4 @@
-# 公開経路。**Cilium Gateway (danything/gitops の bootstrap/gateway/) に付ける HTTPRoute。**
+# 公開経路。**Cilium Gateway (danything/gitops の deploy/gateway/) に付ける HTTPRoute。**
 # 証明書は Gateway 側のリスナーに cert-manager がワイルドカードで発行したものが付いているので、
 # ここでは指定しない。
 # ブログは doany.io/blog/ (src/Doany/Blog/)。旧ブログ (b.doany.io と、それより前の doany.io 直下) の URL は
@@ -15,6 +15,28 @@ spec:
       namespace: kube-system
       sectionName: https-apex
   hostnames: ["doany.io"]
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: corp
+          port: 80
+---
+# 旧ブログのホスト。同じアプリが転送 (src/Doany/Blog/Legacy.cs)・410・robots.txt・旧 URL のサイトマップだけを返す。
+# danything/blog の HTTPRoute (同じホスト名) が残っているあいだは、先に作られたあちらが勝つ。あちらを外すと、こちらに切り替わる
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: corp-old-blog
+  namespace: corp
+spec:
+  parentRefs:
+    - name: doany
+      namespace: kube-system
+      sectionName: https
+  hostnames: ["b.doany.io"]
   rules:
     - matches:
         - path:
