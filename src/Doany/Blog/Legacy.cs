@@ -34,12 +34,14 @@ public static partial class Legacy
 
     /// <summary>
     /// 書き直して別の slug にした記事 (旧 slug → 新 slug)。旧 URL でも新 URL でも新しい記事へ送る。
-    /// hello は旧 Next.js のご挨拶、renewal は Astro のころの構成の記事 (2026-12 に blog-on-dotnet に置き換えた)
+    /// hello は旧 Next.js のご挨拶、renewal は Astro のころの構成の記事 (2026-12 に blog-on-dotnet に置き換えた)、
+    /// svelte-bun-sqlite は SvelteKit + Bun のころのアプリの構成の記事 (2026-12 に dotnet-aot-sqlite に置き換えた)
     /// </summary>
     public static readonly Dictionary<string, string> Moved = new(StringComparer.Ordinal)
     {
         ["hello"] = "blog-on-dotnet",
         ["renewal"] = "blog-on-dotnet",
+        ["svelte-bun-sqlite"] = "dotnet-aot-sqlite",
     };
 
     /// <summary>b.doany.io のころにあった記事 (旧サイトマップに載せる。2026-12 の時点)</summary>
