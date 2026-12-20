@@ -1,7 +1,7 @@
 name: Check
 
 # PR で画面の TS・CSS の検査 (bun lint・bun fmt・Biome の CSS の lint・bun check)、.NET の整形と analyzer (dotnet format)、
-# テスト (Dockerfile の test の段) を通す。イメージのビルドは docker.yml
+# テスト (Dockerfile の test の段)・コメント欄の e2e を通す。イメージの公開は docker.yml
 on:
   pull_request:
     branches: [main]
@@ -22,7 +22,7 @@ jobs:
         working-directory: web
       - run: bun run lint
         working-directory: web
-      - run: bun check site.ts blog.ts og.ts images.ts
+      - run: bun check site.ts blog.ts comments.ts og.ts images.ts
         working-directory: web
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -31,3 +31,11 @@ jobs:
       - run: dotnet format Doany.slnx --verify-no-changes
       # テストは Blades の CSS と web/ の出力を置いた後で動かすので Docker の中で
       - run: docker build --target test .
+
+  # ブログのコメント欄の e2e (e2e/comments.spec.ts。docs/comments.md)。イメージを作って Playwright のコンテナで回す
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t site .
+      - run: NEW_IMAGE=site TURNSTILE=1 sh e2e/run.sh

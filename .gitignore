@@ -6,7 +6,11 @@
 /src/Doany/wwwroot/assets/home.css
 /src/Doany/wwwroot/assets/contact.css
 /src/Doany/wwwroot/assets/blog.*
+/src/Doany/wwwroot/assets/comments.*
 # Dockerfile が npm の配布物から置く (コードの色付けの文法とテーマ)
 /src/Doany/Blog/Grammars/
 /web/node_modules/
 /web/out/
+/e2e/node_modules/
+/e2e/test-results/
+/e2e/playwright-report/

@@ -56,7 +56,7 @@ public sealed partial class AppTests
     [GeneratedRegex(@"(?:query|mutation)[^{]*\{\s*(\w+)")]
     private static partial Regex Operation();
 
-    static readonly string WebRoot = FindWebRoot();
+    internal static readonly string WebRoot = FindWebRoot();
 
     static string FindWebRoot()
     {

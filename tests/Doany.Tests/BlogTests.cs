@@ -143,11 +143,11 @@ public sealed partial class AppTests
         Assert.Contains("<link rel=\"canonical\" href=\"https://doany.io/blog/svelte-bun-sqlite/\"", post);
         Assert.Contains("hreflang=\"en\" href=\"https://doany.io/en/blog/svelte-bun-sqlite/\"", post);
         Assert.Contains("\"@type\":\"BlogPosting\"", post);
-        Assert.Contains("data-page=\"https://doany.io/posts/svelte-bun-sqlite/\"", post);
+        // コメントは COMMENTS_DB があるときだけ (Comments/CommentApiTests)
+        Assert.DoesNotContain("id=\"yosegaki\"", post);
         Assert.Contains("class=\"code", post);
         Assert.Contains("class=\"toc\"", post);
         var en = await Text(await Get(http, "/en/blog/svelte-bun-sqlite/"));
-        Assert.Contains("data-page=\"https://doany.io/en/posts/svelte-bun-sqlite/\"", en);
         Assert.Contains("hreflang=\"ja\"", en);
     }
 

@@ -1,0 +1,15 @@
+@inherits RazorSlice<CommentModel>
+@*
+	コメント 1 件 (<li>)。根は返信を平らに抱える (返信の返信も根の下に並べ、@宛先を付ける)。
+	Comment が null なら画面 (comments.ts) が写す <template> の中身で、出し入れする部品を全部置く (画面は部品を class と data-act で探す)。
+	部品の並びと class は描き分けで変えない (画面が同じ形で書き直す)
+*@
+@{
+	var t = Model.T;
+	var c = Model.Comment;
+	var all = c is null;
+	var deleted = c?.Status == "deleted";
+	var pending = c?.Status == "pending";
+	var showReplyTo = c is not null && !Model.Root && c.ParentId != c.RootId && c.ReplyTo is not null;
+}
+<li class="@(c is null ? "ysg-comment" : CommentView.Classes(c, Model.Root))" id="@(c is null ? null : $"ysg-{c.Id}")"><div class="ysg-row">@if (all || c!.Avatar is not null){<img class="ysg-avatar" alt="" loading="lazy" width="40" height="40" src="@c?.Avatar">}@if (all || c!.Avatar is null){<span class="ysg-avatar ysg-avatar-blank" aria-hidden="true"></span>}<div class="ysg-main"><div class="ysg-meta">@if (all || (!deleted && c!.Website is not null)){<a class="ysg-name" rel="nofollow noopener ugc" target="_blank" href="@c?.Website">@c?.Name</a>}@if (all || (!deleted && c!.Website is null)){<span class="ysg-name">@c?.Name</span>}@if (all || deleted){<span class="ysg-name ysg-muted">@t.Deleted</span>}@if (all || (!deleted && c!.IsAdmin)){<span class="ysg-tag ysg-tag-admin">@t.Admin</span>}@if (all || (!deleted && pending)){<span class="ysg-tag ysg-tag-pending">@t.Pending</span>}@if (all || showReplyTo){<span class="ysg-replyto">@(c is null ? null : "@" + c.ReplyTo)</span>}<time class="ysg-time" datetime="@c?.CreatedAt">@(c is null ? null : CommentView.Time(c.CreatedAt))</time>@if (all || (c!.Edited && !deleted)){<span class="ysg-edited ysg-muted">@t.Edited</span>}</div>@if (all || !deleted){<div class="ysg-body">@(new HtmlString(c?.BodyHtml ?? ""))</div><div class="ysg-actions"><button type="button" class="ysg-act ysg-like" aria-label="@t.Like" disabled="@(pending)"><span aria-hidden="true">♡</span> @(c?.Likes ?? 0)</button>@if (all || !pending){<button type="button" class="ysg-act" data-act="reply">@t.Reply</button>}@if (all){<button type="button" class="ysg-act" data-act="edit">@t.Edit</button><button type="button" class="ysg-act" data-act="delete">@t.Delete</button><button type="button" class="ysg-act ysg-act-approve" data-act="approve">@t.Approve</button>}</div>}</div></div>@if (all || Model.Replies.Count > 0){<ul class="ysg-replies">@foreach (var r in Model.Replies){@await RenderPartialAsync(BlogComment.Create(new(t, r, false, [])))}</ul>}</li>

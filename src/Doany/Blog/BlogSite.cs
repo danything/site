@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Doany.Comments;
 using Doany.Corp;
 using Doany.Pages.Blog;
 using RazorSlices;
@@ -10,7 +11,8 @@ namespace Doany.Blog;
 /// <summary>
 /// ブログ (doany.io/blog/・/en/blog/) と、旧 URL の転送 (b.doany.io と doany.io の旧パス。Legacy.cs)。docs/blog.md
 /// <list type="bullet">
-/// <item>記事・一覧・アーカイブ (絞り込みごと)・プロフィール・RSS は起動時に描いてメモリに持つ。コメントの数か GitHub カードが変わったら描き直す</item>
+/// <item>記事・一覧・アーカイブ (絞り込みごと)・プロフィール・RSS は起動時に描いてメモリに持つ。コメントか GitHub カードが変わったら描き直す</item>
+/// <item>記事のコメント欄 (Comments/) はだれでもない人に見える一覧をここで描く。書き込みがあれば <see cref="CommentsChanged"/> で描き直す</item>
 /// <item>検索 (?q=) と下書きのプレビュー (?preview=&lt;鍵&gt;) はリクエストごとに描く</item>
 /// </list>
 /// </summary>
@@ -23,6 +25,14 @@ public sealed class BlogSite
     readonly Live live;
     readonly CorpSite corp;
     readonly string? previewToken;
+    readonly CommentStore? comments;
+    readonly CommentOptions? commentOptions;
+    /// <summary>描き直しを 1 本ずつにする (コメントの書き込みと GitHub カードの取り直しが重なっても)</summary>
+    readonly SemaphoreSlim renderLock = new(1, 1);
+    int dirty;
+    Dictionary<string, long> counts = new(StringComparer.Ordinal);
+    /// <summary>スレッドの鍵 → 記事 (公開している記事だけ。コメントはここにある記事にだけ書ける)</summary>
+    readonly Dictionary<string, Post> threads;
     readonly Dictionary<string, Served> og = new(StringComparer.Ordinal);
     readonly HashSet<string> missingOg = new(StringComparer.Ordinal);
     readonly Dictionary<string, Served> oldHost = new(StringComparer.Ordinal);
@@ -31,8 +41,11 @@ public sealed class BlogSite
     /// <summary>描いたもの。Pages はパス → 中身、Archive は (言語, 絞り込み) → 中身</summary>
     sealed record Rendered(Dictionary<string, Served> Pages, Dictionary<(Lang, string, string), Served> Archive);
 
-    BlogSite(Assets assets, Posts posts, Live live, CorpSite corp, string? previewToken, string webRoot)
+    BlogSite(Assets assets, Posts posts, Live live, CorpSite corp, string? previewToken, string webRoot, CommentStore? comments, CommentOptions? commentOptions)
     {
+        this.comments = comments;
+        this.commentOptions = commentOptions;
+        threads = Langs.All.SelectMany(posts.Published).ToDictionary(p => p.ThreadKey, StringComparer.Ordinal);
         this.assets = assets;
         this.posts = posts;
         this.live = live;
@@ -61,10 +74,11 @@ public sealed class BlogSite
     }
 
     /// <summary>記事を読んで全部描く (コードの色の CSS も assets に足す)</summary>
-    public static async Task<BlogSite> Create(Assets assets, Posts posts, Highlighter highlighter, Live live, CorpSite corp, string? previewToken, string webRoot)
+    public static async Task<BlogSite> Create(Assets assets, Posts posts, Highlighter highlighter, Live live, CorpSite corp, string? previewToken, string webRoot,
+        CommentStore? comments = null, CommentOptions? commentOptions = null)
     {
         assets.Add("blog-code.css", Encoding.UTF8.GetBytes(highlighter.Css()));
-        var site = new BlogSite(assets, posts, live, corp, previewToken, webRoot);
+        var site = new BlogSite(assets, posts, live, corp, previewToken, webRoot, comments, commentOptions);
         site.pages = await site.RenderAll();
         return site;
     }
@@ -80,22 +94,19 @@ public sealed class BlogSite
             yield return new($"/blog/{ja.Slug}/", posts.Find(ja.Slug, Lang.En) is { Draft: false } ? Langs.All : [Lang.Ja], ja.LastModified);
     }
 
-    /// <summary>コメントの数 (5 分ごと) と GitHub カード (1 時間ごと) を取り直し、変わったら描き直す。止めるまで回る</summary>
+    /// <summary>GitHub カードの数字を 1 時間ごとに取り直し、変わったら描き直す。止めるまで回る</summary>
     public async Task Refresh(CancellationToken ct)
     {
-        var keys = posts.All.Where(p => !p.Draft).Select(p => p.ThreadKey).ToList();
         var repos = posts.All.SelectMany(p => p.Body.Repos).Distinct(StringComparer.Ordinal).ToList();
-        var round = 0;
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        if (repos.Count == 0) return;
+        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
         try
         {
             do
             {
                 try
                 {
-                    var changed = await live.RefreshComments(keys, ct);
-                    if (round++ % 12 == 0 && repos.Count > 0) changed |= await live.RefreshRepos(repos, ct);
-                    if (changed) pages = await RenderAll();
+                    if (await live.RefreshRepos(repos, ct)) await Rerender();
                 }
                 catch (Exception e) when (!ct.IsCancellationRequested)
                 {
@@ -110,8 +121,64 @@ public sealed class BlogSite
         }
     }
 
+    /// <summary>
+    /// コメントが変わった (書いた・直した・消した・承認した・いいね)。裏で全部を描き直す (記事のコメント欄と、一覧・アーカイブの数)。
+    /// 描き直しの間に来たものはまとめてもう 1 回。返す Task は描き終えたら終わる (テストが待つ)
+    /// </summary>
+    public Task CommentsChanged()
+    {
+        Interlocked.Exchange(ref dirty, 1);
+        return Task.Run(async () =>
+        {
+            await renderLock.WaitAsync();
+            try
+            {
+                if (Interlocked.Exchange(ref dirty, 0) == 1) pages = await RenderAllLocked();
+            }
+            catch (Exception e)
+            {
+                live.Logger.LogError(e, "コメントの描き直しに失敗した");
+            }
+            finally
+            {
+                renderLock.Release();
+            }
+        });
+    }
+
+    /// <summary>コメントを書ける記事のスレッド (下書きは無い)</summary>
+    public CommentThread? FindThread(string key) =>
+        threads.TryGetValue(key, out var p) ? new CommentThread(p.ThreadKey, p.Title, Site.Origin + p.Path) : null;
+
+    async Task Rerender()
+    {
+        await renderLock.WaitAsync();
+        try
+        {
+            pages = await RenderAllLocked();
+        }
+        finally
+        {
+            renderLock.Release();
+        }
+    }
+
     async Task<Rendered> RenderAll()
     {
+        await renderLock.WaitAsync();
+        try
+        {
+            return await RenderAllLocked();
+        }
+        finally
+        {
+            renderLock.Release();
+        }
+    }
+
+    async Task<Rendered> RenderAllLocked()
+    {
+        counts = comments?.Counts([.. threads.Keys]) ?? new(StringComparer.Ordinal);
         var result = new Rendered(new(StringComparer.Ordinal), []);
         foreach (var lang in Langs.All)
         {
@@ -145,7 +212,7 @@ public sealed class BlogSite
     static List<(string Name, int Count)> Count(IEnumerable<string> names) =>
         names.GroupBy(n => n, StringComparer.Ordinal).Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).ThenBy(x => x.Key, StringComparer.Ordinal).ToList();
 
-    Card Card(Post p) => new(p, live.Comments.TryGetValue(p.ThreadKey, out var n) ? n : null);
+    Card Card(Post p) => new(p, comments is not null && counts.TryGetValue(p.ThreadKey, out var n) ? (int)n : null);
 
     CorpPage Page(Lang lang, string basePath) => new(lang, Langs.LocaleUrl(basePath, lang), assets);
 
@@ -156,8 +223,12 @@ public sealed class BlogSite
         var (newer, older) = posts.Neighbors(post);
         var other = posts.Find(post.Slug, post.Lang == Lang.En ? Lang.Ja : Lang.En);
         var ogPath = post.Lang == Lang.En ? $"/blog/og/en/{post.Slug}.png" : $"/blog/og/{post.Slug}.png";
-        return new(Page(post.Lang, $"/blog/{post.Slug}/"), BlogText.Of(post.Lang), post, html, posts.Related(post), newer, older,
-            posts.Outdated(post), other is { Draft: false }, og.ContainsKey(ogPath) && !missingOg.Contains(ogPath) ? ogPath : Site.OgImage, preview);
+        var page = Page(post.Lang, $"/blog/{post.Slug}/");
+        // 下書きのプレビューにはコメント欄を出さない (スレッドは公開してから)
+        var section = preview || comments is null || commentOptions is null ? null
+            : new CommentsModel(page, CommentText.Of(post.Lang), post.ThreadKey, comments.ListPage(post.ThreadKey, Sort.Newest, 50, 0, Viewer.Public), commentOptions);
+        return new(page, BlogText.Of(post.Lang), post, html, posts.Related(post), newer, older,
+            posts.Outdated(post), other is { Draft: false }, og.ContainsKey(ogPath) && !missingOg.Contains(ogPath) ? ogPath : Site.OgImage, preview, section);
     }
 
     /// <summary>doany.io のリクエスト。ブログのもの (と旧パス) でなければ false (corp が受ける)</summary>

@@ -24,7 +24,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 
 - リポジトリ直下の `blog/posts/<slug>.md` (日本語)・`blog/posts-en/<slug>.md` (英訳)・`blog/about.md`・`blog/about-en.md`。フロントマターは今のまま
 - 起動時に全部を Markdig で HTML にし、ページを描いてメモリに持つ (corp と同じ `Served`: ETag・br)
-- 裏で取り直す値 (コメント数・GitHub カードの数字) が変わったら、そのページだけ描き直す
+- GitHub カードの数字 (1 時間ごと) とコメント (書き込みのたび) が変わったら描き直す
 - 検索と下書きのプレビューはリクエストごとに描く (キャッシュしない)
 
 ## 機能
@@ -35,7 +35,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 | --- | --- |
 | 検索 | `/blog/search/?q=`。JS なし。題・説明・タグ・本文を空白区切りの AND で探し、題 > タグ > 本文の順に並べ、本文の抜粋に `<mark>` |
 | 関連記事 | 記事の下に 3 本。タグの重なりの数 → 同じカテゴリ → 新しい順 (同じ言語) |
-| コメント数 | 一覧とアーカイブに出す。yosegaki の `GET /api/v1/count?pages=<スレッドの鍵>` をクラスタの中から 5 分ごと。落ちていれば前の値 (無ければ出さない) |
+| コメント数 | 一覧とアーカイブに出す。コメント (docs/comments.md) と同じ DB から、書き込みのたびに描き直す |
 | 原文更新のお知らせ | 英訳の `sourceHash` が原文と合わないとき、英語版の頭に「原文が更新されています」と日本語版へのリンク |
 | 下書きのプレビュー | `draft: true` は一覧・サイトマップ・RSS・検索に出さず、`/blog/<slug>/?preview=<BLOG_PREVIEW_TOKEN>` でだけ見える (noindex・no-store) |
 | 脚注 | Markdig の footnotes |
@@ -97,7 +97,7 @@ doany.io では、新 URL のページそのものになるパスは転送しな
 3. 本番で確かめる (全ページ・転送・RSS・サイトマップ)
 4. Search Console: `sc-domain:doany.io` にサイトマップを出し直す。`sc-domain:b.doany.io` で「アドレス変更」を `doany.io` に (通らなければ転送と旧サイトマップだけで進める)。b.doany.io のプロパティは残す
 5. 外のリンクを付け替える: hookshot の RSS 購読、5ym/5ym の metrics (`feed` ブランチ)、GitHub のプロフィール・リポジトリの説明
-6. danything/blog のアーカイブは持ち主に聞いてから。その前に yosegaki のもの (`deploy/` の `yosegaki-*.yaml`・`volsync.yaml`・`secrets.sops.yaml`) に、まず blog の `deploy/` のまま `Prune=false,Delete=false` を付けて sync し、本番に付いたのを確かめてから別の置き場へ移し、移した先で sync されたのを確かめてからアーカイブ (blog のアプリの prune で PVC ごと消えないように)。yosegaki の `siteName` も `doany.io` に
+6. danything/blog のアーカイブは持ち主に聞いてから。yosegaki はこのアプリに入れた (docs/comments.md)
 
 ## CI
 

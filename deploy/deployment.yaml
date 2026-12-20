@@ -53,9 +53,6 @@ spec:
                   name: corp-secrets
                   key: twenty-api-key
                   optional: true
-            # ブログのコメントの数を聞く yosegaki。クラスタの中から直接つなぐ (置き場を移したら namespace を直す)
-            - name: BLOG_COMMENTS_URL
-              value: http://yosegaki.blog.svc:3000
             # 下書きを見る鍵と、GitHub カードの数字を取る権限なしのトークン。Secret に無ければその機能だけ止まる
             - name: BLOG_PREVIEW_TOKEN
               valueFrom:

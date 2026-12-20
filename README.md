@@ -66,11 +66,11 @@
 | `TWENTY_API_KEY`      | 問い合わせを記録する Twenty の API キー (ロール「corp のお問い合わせ」)。無ければ Twenty を使わない |
 | `TWENTY_URL`          | Twenty の URL (既定 `https://t.doany.io`。クラスタでは `http://twenty.twenty.svc:3000`)             |
 | `TWENTY_ASSIGNEE_ID`  | タスクの担当にする Twenty のワークスペースのメンバーの ID (任意)                                    |
-| `TURNSTILE_SECRET`    | Cloudflare Turnstile の「doany.io」ウィジェット (yosegaki と同じ) のシークレットキー                |
+| `TURNSTILE_SECRET`    | Cloudflare Turnstile の「doany.io」ウィジェット (問い合わせとコメント) のシークレットキー           |
 | `TURNSTILE_SITE_KEY`  | 同じウィジェットのサイトキー (既定は本番のキー)                                                     |
 | `BLOG_PREVIEW_TOKEN`  | ブログの下書きを `?preview=<これ>` で見る鍵 (任意。無ければ見られない)                              |
 | `BLOG_GITHUB_TOKEN`   | 記事の GitHub カードのスター数などを取る、権限なしのトークン (任意)                                  |
-| `BLOG_COMMENTS_URL`   | コメントの数を聞く yosegaki (既定 `https://yk.doany.io`。クラスタでは `http://yosegaki.blog.svc:3000`) |
+| `COMMENTS_*` ほか     | ブログのコメント。docs/comments.md                                                                 |
 | `PORT`                | 待ち受けるポート (既定 8080)                                                                        |
 
 `TURNSTILE_SECRET` か、送り先 (`CONTACT_WEBHOOK_URL` と `TWENTY_API_KEY` のどちらも) が無ければ、問い合わせは 503 を返す (ページの配信はできる)。

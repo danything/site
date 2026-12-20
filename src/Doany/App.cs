@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Doany.Blog;
+using Doany.Comments;
 using Doany.Corp;
 
 namespace Doany;
@@ -8,7 +9,8 @@ namespace Doany;
 /// <summary>
 /// アプリを組む。Program.cs とテストが同じものを使う (テストは設定を直に渡す)。
 /// サイトの中身は Pages/&lt;サイト&gt; と &lt;サイト&gt;/ に分け、共通の部品 (Head・言語・サイトマップ・静的なファイル・応答のヘッダ) は Shared/ に置く。
-/// doany.io の事業者のページ (Corp) と /blog/ の下のブログ (Blog)。b.doany.io は旧ブログの転送だけ (Blog/Legacy.cs)
+/// doany.io の事業者のページ (Corp) と /blog/ の下のブログ (Blog) とそのコメント (Comments)。b.doany.io は旧ブログの転送だけ (Blog/Legacy.cs)、
+/// yk.doany.io (旧コメントサーバー yosegaki) は doany.io への転送だけ
 /// </summary>
 public static class App
 {
@@ -40,7 +42,20 @@ public static class App
         var highlighter = new Highlighter();
         var posts = new Posts(settings.BlogRoot, new Markdown(highlighter, new Images(settings.WebRoot)));
         var corp = await CorpSite.Create(assets, contact, settings.TurnstileSiteKey, BlogSite.SitemapEntries(posts));
-        var blog = await BlogSite.Create(assets, posts, highlighter, new Live(http, settings.BlogCommentsUrl, settings.BlogGitHubToken, app.Logger), corp, settings.BlogPreviewToken, settings.WebRoot);
+        // コメント (Comments/)。COMMENTS_DB が無ければ止め、記事にコメント欄を出さない
+        var cs = settings.Comments;
+        var store = cs.DbPath is null ? null : new CommentStore(cs);
+        var turnstileSecret = settings.Contact.TurnstileSecret;
+        var blog = await BlogSite.Create(assets, posts, highlighter, new Live(http, settings.BlogGitHubToken, app.Logger), corp, settings.BlogPreviewToken, settings.WebRoot,
+            store, store is null ? null : new CommentOptions(turnstileSecret is null ? null : settings.TurnstileSiteKey, cs.Oidc.Enabled, cs.Smtp.Host != "", cs.MaxLength));
+        CommentApi? comments = null;
+        if (store is not null)
+        {
+            var auth = new Auth(cs);
+            comments = new CommentApi(cs, store, auth, new CommentMarkdown(), new Notifier(cs, store, app.Logger), new Oidc(http, cs, auth),
+                turnstileSecret is null ? null : async (token, ip, ct) => await contact.VerifyTurnstile(token, turnstileSecret, ip, ct) == Contact.Verify.Ok,
+                blog.FindThread, () => _ = blog.CommentsChanged(), app.Logger);
+        }
         if (settings.BlogRefresh)
             _ = Task.Run(() => blog.Refresh(app.Lifetime.ApplicationStopping));
         var prune = settings.Time.CreateTimer(_ => limiter.Prune(settings.Time.GetUtcNow().ToUnixTimeMilliseconds()), null, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
@@ -58,9 +73,14 @@ public static class App
                     await ctx.Response.WriteAsync("ok\n");
                     return;
                 }
-                // b.doany.io (旧ブログ) は転送だけ。doany.io はブログ (と旧ブログのパス) を先に見て、ほかは corp
-                if (ctx.Request.Host.Host.Equals(Legacy.OldHost, StringComparison.OrdinalIgnoreCase)) await blog.HandleOld(ctx);
-                else if (!await blog.Handle(ctx)) await corp.Handle(ctx);
+                // b.doany.io (旧ブログ) と yk.doany.io (旧コメントサーバー) は転送だけ。doany.io はコメント・ブログ (と旧ブログのパス) を先に見て、ほかは corp
+                var host = ctx.Request.Host.Host;
+                if (host.Equals(Legacy.OldHost, StringComparison.OrdinalIgnoreCase)) await blog.HandleOld(ctx);
+                else if (host.Equals(Legacy.OldCommentsHost, StringComparison.OrdinalIgnoreCase)) Legacy.HandleOldComments(ctx);
+                else if (comments is null || !await comments.Handle(ctx))
+                {
+                    if (!await blog.Handle(ctx)) await corp.Handle(ctx);
+                }
             }
             catch (Exception e) when (!ctx.Response.HasStarted && e is not OperationCanceledException)
             {
