@@ -294,6 +294,20 @@ dl {
   --pico-background-color: var(--doa-hover-soft);
 }
 
+/*
+ * 浮いた面 (件の面・ヘッダー・通知センター) の中のボタンは浮かせない (浮かせるのは 2 層まで)。
+ * 平らで、主の操作は太字だけ。乗せたら薄い地
+ */
+:where(.bar, .item, .feature, .tile, .ysg-center) :where(a.button, button) {
+  --pico-background-color: transparent;
+  --pico-box-shadow: none;
+}
+
+:where(.bar, .item, .feature, .tile, .ysg-center)
+  :where(a.button, button):hover:not(:disabled) {
+  --pico-background-color: var(--doa-hover-soft);
+}
+
 :where(a.button, button):disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -756,6 +770,12 @@ main {
   height: 100%;
 }
 
+/* ロゴの無い件も、名前の始まりをそろえるため同じ幅を空ける */
+.row-icon:empty {
+  visibility: hidden;
+}
+
+/* ロゴの白い板は、暗いテーマでも色を変えないロゴを見せるための例外 */
 .row-icon.plate {
   padding: 0.375rem;
   background: #fff;
@@ -767,24 +787,15 @@ main {
 }
 
 /* ==== 窓の枠 (Shot.cshtml) ==== */
-/* 枠は件の面と同じ面に、操作の層の影 */
+/* 枠は件の面と同じ面に、操作の層の影 (重なる画面の上下が分かるように。縁の線は付けない) */
 .shot {
   display: block;
   overflow: hidden;
   border-radius: var(--doa-radius-lg);
   background: var(--doa-item);
-  box-shadow:
-    0 0 0 1px var(--doa-line),
-    var(--doa-shadow-pop);
+  box-shadow: var(--doa-shadow-pop);
   color: var(--doa-muted);
   text-decoration: none;
-  transition: box-shadow var(--doa-duration) var(--doa-ease);
-}
-
-.shot:hover {
-  box-shadow:
-    0 0 0 1px var(--doa-line-strong),
-    var(--doa-shadow-pop);
 }
 
 .shot-bar {

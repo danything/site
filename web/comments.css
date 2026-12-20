@@ -467,18 +467,13 @@ a.ysg-name:hover {
   }
 }
 
-/* ---- 通知センター。件の面に乗せ、中のボタンは平ら (浮いた面の上にさらに浮かせない) ---- */
+/* ---- 通知センター。件の面に乗せ、中のボタンは平ら (site.css の「浮いた面の中のボタン」) ---- */
 .ysg-center {
   margin-bottom: var(--doa-space-5);
   padding: var(--doa-space-4);
   border-radius: var(--doa-item-radius);
   background: var(--doa-item);
   box-shadow: var(--doa-item-shadow);
-
-  & .ysg-btn {
-    --pico-background-color: transparent;
-    --pico-box-shadow: none;
-  }
 }
 
 /* タブはヘッダーのナビと同じく、選んでいるものだけ主の色の太字と字の幅いっぱいの下線 */
