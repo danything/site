@@ -42,7 +42,7 @@ public sealed class BlogSite
         if (Directory.Exists(ogDir))
             foreach (var file in Directory.EnumerateFiles(ogDir, "*.png", SearchOption.AllDirectories))
                 og["/blog/og/" + Path.GetRelativePath(ogDir, file).Replace('\\', '/')] = new(File.ReadAllBytes(file), "image/png", Cache.Week);
-        // 描けなかった記事 (字が取れなかったなど) は既定の OG 画像を同じ URL で返す (旧 URL /og/<記事>.png の転送先が 404 にならないように)
+        // OG 画像を置いていない記事 (テスト・手元のビルド) は既定の OG 画像を同じ URL で返す (旧 URL /og/<記事>.png の転送先が 404 にならないように)
         var fallback = Path.Combine(webRoot, "static", "images", "og.png");
         if (File.Exists(fallback))
         {
