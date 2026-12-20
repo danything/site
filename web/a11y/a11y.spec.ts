@@ -21,11 +21,11 @@ const pages = [
   "/en/blog/about/",
   "/blog/search/?q=Bun",
   "/blog/rdsecsdump/",
-  "/blog/svelte-bun-sqlite/",
+  "/blog/dotnet-aot-sqlite/",
   "/blog/truck/",
   "/blog/oss-transfer/",
   "/blog/blog-on-dotnet/",
-  "/en/blog/svelte-bun-sqlite/",
+  "/en/blog/dotnet-aot-sqlite/",
   "/en/blog/truck/",
   "/no-such-page/",
 ];

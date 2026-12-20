@@ -56,6 +56,8 @@ public sealed partial class AppTests
     [DataRow("/og/truck.png", "https://doany.io/blog/og/truck.png?from=b")]
     [DataRow("/tags/%E8%BB%8A", "https://doany.io/blog/archive/?tag=%E8%BB%8A&from=b")]
     [DataRow("/blog/renewal/", "https://doany.io/blog/blog-on-dotnet/?from=b")]
+    [DataRow("/posts/svelte-bun-sqlite/", "https://doany.io/blog/dotnet-aot-sqlite/?from=b")]
+    [DataRow("/og/svelte-bun-sqlite.png", "https://doany.io/blog/og/dotnet-aot-sqlite.png?from=b")]
     [DataRow("/blog/archive", "https://doany.io/blog/archive/?from=b")]
     [DataRow("/tags/a%26b", "https://doany.io/blog/archive/?tag=a%26b&from=b")]
     [DataRow("/static/images/og.png", "https://doany.io/static/images/og.png?from=b")]
@@ -71,6 +73,8 @@ public sealed partial class AppTests
     [DataRow("/posts/renewal/?utm=x", "https://doany.io/blog/blog-on-dotnet/?utm=x")]
     [DataRow("/blog/renewal/", "https://doany.io/blog/blog-on-dotnet/")]
     [DataRow("/en/blog/renewal/", "https://doany.io/en/blog/blog-on-dotnet/")]
+    [DataRow("/blog/svelte-bun-sqlite/", "https://doany.io/blog/dotnet-aot-sqlite/")]
+    [DataRow("/en/blog/svelte-bun-sqlite/", "https://doany.io/en/blog/dotnet-aot-sqlite/")]
     [DataRow("/en/posts/truck/", "https://doany.io/en/blog/truck/")]
     [DataRow("/about/", "https://doany.io/blog/about/")]
     [DataRow("/blog/truck", "/blog/truck/")]
@@ -137,17 +141,17 @@ public sealed partial class AppTests
     {
         using var http = await Start();
         var list = await Text(await Get(http, "/blog/"));
-        Assert.Contains("href=\"/blog/svelte-bun-sqlite/\"", list);
+        Assert.Contains("href=\"/blog/blog-on-dotnet/\"", list);
         Assert.Contains("application/rss+xml", list);
-        var post = await Text(await Get(http, "/blog/svelte-bun-sqlite/"));
-        Assert.Contains("<link rel=\"canonical\" href=\"https://doany.io/blog/svelte-bun-sqlite/\"", post);
-        Assert.Contains("hreflang=\"en\" href=\"https://doany.io/en/blog/svelte-bun-sqlite/\"", post);
+        var post = await Text(await Get(http, "/blog/blog-on-dotnet/"));
+        Assert.Contains("<link rel=\"canonical\" href=\"https://doany.io/blog/blog-on-dotnet/\"", post);
+        Assert.Contains("hreflang=\"en\" href=\"https://doany.io/en/blog/blog-on-dotnet/\"", post);
         Assert.Contains("\"@type\":\"BlogPosting\"", post);
         // コメントは COMMENTS_DB があるときだけ (Comments/CommentApiTests)
         Assert.DoesNotContain("id=\"yosegaki\"", post);
         Assert.Contains("class=\"code", post);
         Assert.Contains("class=\"toc\"", post);
-        var en = await Text(await Get(http, "/en/blog/svelte-bun-sqlite/"));
+        var en = await Text(await Get(http, "/en/blog/blog-on-dotnet/"));
         Assert.Contains("hreflang=\"ja\"", en);
     }
 
@@ -174,7 +178,7 @@ public sealed partial class AppTests
         var html = await Text(res);
         Assert.Contains("noindex", html);
         Assert.Contains("<mark>", html);
-        Assert.Contains("href=\"/blog/svelte-bun-sqlite/\"", html);
+        Assert.Contains("href=\"/blog/dotnet-aot-sqlite/\"", html);
         var none = await Text(await Get(http, "/blog/search/?q=zzzzzzzz"));
         Assert.DoesNotContain("class=\"post-card\"", none);
     }
@@ -186,13 +190,13 @@ public sealed partial class AppTests
         var rss = XDocument.Parse(await Text(await Get(http, "/blog/rss.xml")));
         var items = rss.Descendants("item").ToList();
         Assert.IsNotEmpty(items);
-        var guid = items.Select(i => i.Element("guid")!).Single(g => g.Value == "https://b.doany.io/posts/svelte-bun-sqlite/");
+        var guid = items.Select(i => i.Element("guid")!).Single(g => g.Value == "https://b.doany.io/posts/dotnet-aot-sqlite/");
         Assert.AreEqual("false", guid.Attribute("isPermaLink")!.Value);
-        Assert.Contains("https://doany.io/blog/svelte-bun-sqlite/", items.Select(i => i.Element("link")!.Value));
+        Assert.Contains("https://doany.io/blog/dotnet-aot-sqlite/", items.Select(i => i.Element("link")!.Value));
         var en = XDocument.Parse(await Text(await Get(http, "/en/blog/rss.xml")));
-        Assert.Contains("https://doany.io/en/blog/svelte-bun-sqlite/", en.Descendants("link").Select(l => l.Value));
+        Assert.Contains("https://doany.io/en/blog/dotnet-aot-sqlite/", en.Descendants("link").Select(l => l.Value));
         var sitemap = await Text(await Get(http, "/sitemap-0.xml"));
-        Assert.Contains("<loc>https://doany.io/blog/svelte-bun-sqlite/</loc>", sitemap);
+        Assert.Contains("<loc>https://doany.io/blog/dotnet-aot-sqlite/</loc>", sitemap);
         Assert.Contains("<loc>https://doany.io/blog/</loc>", sitemap);
         Assert.Contains("<lastmod>", sitemap);
     }
@@ -201,9 +205,9 @@ public sealed partial class AppTests
     public async Task 同じものはETagで304()
     {
         using var http = await Start();
-        using var first = await Get(http, "/blog/svelte-bun-sqlite/");
+        using var first = await Get(http, "/blog/dotnet-aot-sqlite/");
         var etag = first.Headers.ETag!.ToString();
-        using var second = await Get(http, "/blog/svelte-bun-sqlite/", ("If-None-Match", etag));
+        using var second = await Get(http, "/blog/dotnet-aot-sqlite/", ("If-None-Match", etag));
         Assert.AreEqual(HttpStatusCode.NotModified, second.StatusCode);
     }
 }
