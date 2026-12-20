@@ -16,7 +16,7 @@ public static class CorpHead
      * 確かめの期限が開いたときに切れていることがある。読まないのはページではないもの (サイトマップ・画像・問い合わせの API など) と、
      * 同じページの中への移動・新しいタブで開くもの・ダウンロード
      */
-    const string Targets = """{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt","/static/*","/assets/*","/api/*"]}},{"not":{"selector_matches":["[href^=\"#\"]","[target]","[download]"]}}""";
+    const string Targets = """{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt","/*.png","/static/*","/assets/*","/api/*","/blog/search/*","/en/blog/search/*"]}},{"not":{"selector_matches":["[href^=\"#\"]","[target]","[download]"]}}""";
     const string SpeculationRules = "{\"prefetch\":[" + Targets + "]},\"eagerness\":\"eager\"}],\"prerender\":[" + Targets
         + """,{"not":{"href_matches":["/contact/*","/en/contact/*"]}}]},"eagerness":"moderate"}]}""";
 
@@ -24,8 +24,9 @@ public static class CorpHead
     {
         var p = m.Page;
         var title = m.Title is { } t ? $"{t} | {Site.Name}" : $"{Site.Name} | {p.T.Home.Title}";
+        var h = m.Head;
         return new(p.Lang, Site.Origin, p.Path, Site.Name, title, m.Description ?? p.T.SiteDescription, m.NoIndex,
-            Site.OgImage, SpeculationRules, p.BasePath == "/" ? JsonLd(p) : null);
+            h?.OgImage ?? Site.OgImage, SpeculationRules, h?.JsonLd ?? (p.BasePath == "/" ? JsonLd(p) : null), h?.Langs, h?.OgType ?? "website", h?.Feed);
     }
 
     /// <summary>検索エンジン向けの事業者の情報 (トップだけ)。JSON.stringify と同じく日本語はそのまま書く</summary>

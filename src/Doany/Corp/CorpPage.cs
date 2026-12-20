@@ -22,10 +22,16 @@ public sealed record CorpPage(Lang Lang, string Path, Assets Assets)
 
 /// <summary>枠 (Layout.cshtml) に渡すもの</summary>
 /// <param name="Title">ページの題。無ければ (トップ) サイト名と一言</param>
-/// <param name="NoIndex">検索に出さないページ (送信完了)</param>
+/// <param name="NoIndex">検索に出さないページ (送信完了・検索・下書き)</param>
 /// <param name="Css">このページで足して読む CSS (assets/ の下の名前)</param>
 /// <param name="Turnstile">Turnstile のスクリプトを読む (お問い合わせのページだけ)</param>
-public sealed record LayoutModel(CorpPage Page, string? Title = null, string? Description = null, bool NoIndex = false, string[]? Css = null, bool Turnstile = false);
+/// <param name="Head">ブログが &lt;head&gt; に足すもの (OG 画像・記事の印・JSON-LD・ある言語・RSS)</param>
+/// <param name="Scripts">このページで足して読むスクリプト (assets/ の下の名前。type="module")</param>
+public sealed record LayoutModel(CorpPage Page, string? Title = null, string? Description = null, bool NoIndex = false, string[]? Css = null, bool Turnstile = false,
+    HeadExtra? Head = null, string[]? Scripts = null);
+
+/// <summary>&lt;head&gt; に足すもの。Langs はこのページがある言語 (無ければ全部。言語の切り替えも、無い言語ではその言語のブログのトップへ)</summary>
+public sealed record HeadExtra(string? OgImage = null, string OgType = "website", string? JsonLd = null, IReadOnlyList<Lang>? Langs = null, string? Feed = null);
 
 /// <summary>窓の枠 (Shot.cshtml) に入れる画面</summary>
 /// <param name="Image">assets/img/ の下の名前 (幅と拡張子を除く。tama-light など)</param>
@@ -74,3 +80,6 @@ public sealed record FeatureModel(CorpPage Page, string Name, string? Href, stri
 
 /// <summary>お問い合わせのページ。State は JavaScript を使わない送信が失敗したときに書き戻すもの</summary>
 public sealed record ContactPageModel(CorpPage Page, string TurnstileSiteKey, FormState? State = null);
+
+/// <summary>見つからない (404) と、消した (410) のページ (Pages/NotFound.cshtml)</summary>
+public sealed record NotFoundModel(CorpPage Page, bool Gone);

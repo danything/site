@@ -1,0 +1,38 @@
+@inherits RazorSlice<CardModel>
+@* 記事の 1 件 (一覧・アーカイブ・検索・関連記事)。Snippet があれば説明の代わりに出す (検索の抜粋。エスケープ済み) *@
+@{
+	var p = Model.Page;
+	var t = Model.T;
+	var post = Model.Card.Post;
+}
+<article class="post-card">
+<h3><a href="@post.Path">@post.Title</a></h3>
+<p class="post-meta muted"><time datetime="@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@post.Published.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</time>
+@if (post.Category is { } c)
+{
+<span>· <a href="@(p.L("/blog/archive/") + "?category=" + Uri.EscapeDataString(c))">@c</a></span>
+}
+<span>· @t.Minutes(post.Minutes)</span>
+@if (Model.Card.Comments is > 0 and var n)
+{
+<span>· <a href="@(post.Path + "#comments")">@t.Comments(n)</a></span>
+}
+</p>
+@if (Model.Snippet is { } snippet)
+{
+<p class="post-summary">@(new HtmlString(snippet))</p>
+}
+else
+{
+<p class="post-summary">@post.Summary</p>
+}
+@if (post.Tags.Length > 0)
+{
+<ul class="tags" aria-label="@t.Tags">
+@foreach (var tag in post.Tags)
+{
+<li><a href="@(p.L("/blog/archive/") + "?tag=" + Uri.EscapeDataString(tag))">#@tag</a></li>
+}
+</ul>
+}
+</article>

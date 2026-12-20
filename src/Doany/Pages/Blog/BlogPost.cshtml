@@ -1,0 +1,160 @@
+@inherits RazorSlice<PostModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@*
+	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → ライセンス → シェア・応援・
+	(日本語だけ) 更新のお知らせ → 書き手 → 関連記事 → 前後の記事 → コメント。目次・コピー・拡大表示・コメントの読み込みは blog.js
+*@
+@functions {
+	public LayoutModel LayoutModel => new(Model.Page, Model.Post.Title, Model.Post.Summary, NoIndex: Model.Preview, Css: ["blog.css", "blog-code.css"],
+		Head: new(Model.OgImage, "article", BlogSite.JsonLd(Model), Model.HasOther ? null : [Model.Post.Lang], Model.Page.L("/blog/rss.xml")), Scripts: ["blog.js"]);
+}
+@{
+	var p = Model.Page;
+	var t = Model.T;
+	var post = Model.Post;
+	var inv = System.Globalization.CultureInfo.InvariantCulture;
+	var url = Site.Origin + post.Path;
+	var toc = post.Body.Headings.Where(h => h.Level >= 2 && h.Level <= 3).ToList();
+	var shareText = Uri.EscapeDataString(post.Title);
+	var shareUrl = Uri.EscapeDataString(url);
+	(string Name, string Href)[] share =
+	[
+		("X", $"https://x.com/intent/post?text={shareText}&url={shareUrl}"),
+		("Threads", $"https://www.threads.net/intent/post?text={shareText}%20{shareUrl}"),
+		("Bluesky", $"https://bsky.app/intent/compose?text={shareText}%20{shareUrl}"),
+		(post.Lang == Lang.En ? "Hatena Bookmark" : "はてなブックマーク", $"https://b.hatena.ne.jp/entry/s/{url["https://".Length..]}"),
+	];
+}
+<article class="post" id="top">
+<header class="post-head">
+<h1>@post.Title</h1>
+<p class="post-meta muted">
+<span>@t.Published <time datetime="@post.Published.ToString("yyyy-MM-dd", inv)">@post.Published.ToString("yyyy-MM-dd", inv)</time></span>
+@if (post.Updated is { } u)
+{
+<span>· @t.Updated <time datetime="@u.ToString("yyyy-MM-dd", inv)">@u.ToString("yyyy-MM-dd", inv)</time></span>
+}
+<span>· @t.Minutes(post.Minutes) · @t.Words(post.Words)</span>
+@if (post.Category is { } c)
+{
+<span>· <a href="@(p.L("/blog/archive/") + "?category=" + Uri.EscapeDataString(c))">@c</a></span>
+}
+</p>
+@if (post.Tags.Length > 0)
+{
+<ul class="tags" aria-label="@t.Tags">
+@foreach (var tag in post.Tags)
+{
+<li><a href="@(p.L("/blog/archive/") + "?tag=" + Uri.EscapeDataString(tag))">#@tag</a></li>
+}
+</ul>
+}
+@if (Model.Preview)
+{
+<p class="notice">@t.Draft</p>
+}
+@if (post.Lang == Lang.En)
+{
+<p class="notice">@t.Translated <a href="@Langs.LocaleUrl(Langs.StripLang(post.Path), Lang.Ja)" hreflang="ja" lang="ja">@t.ReadOriginal</a>@if (Model.Outdated){<br>@t.Outdated}</p>
+}
+@if (post.Image is { } image)
+{
+<img class="post-cover" src="@image" alt="" decoding="async" fetchpriority="high">
+}
+</header>
+<div class="post-body">
+@if (toc.Count > 1)
+{
+<nav class="toc" aria-labelledby="toc-title"><details open><summary id="toc-title">@t.Toc</summary>
+<ol>
+@foreach (var h in toc)
+{
+<li class="toc-l@(h.Level)"><a href="#@h.Id">@h.Text</a></li>
+}
+</ol></details></nav>
+}
+<div class="prose">
+@(new HtmlString(Model.Html))
+</div>
+</div>
+<footer class="post-foot">
+<section class="license" aria-label="@t.License">
+<p class="license-title">@post.Title</p>
+<p><a href="@url">@url</a></p>
+<dl>
+<div><dt>@(post.Lang == Lang.En ? "Author" : "作者")</dt><dd>@t.Author</dd></div>
+<div><dt>@t.Published</dt><dd>@post.Published.ToString("yyyy-MM-dd", inv)</dd></div>
+<div><dt>@t.License</dt><dd><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a></dd></div>
+</dl>
+</section>
+<section class="share" aria-labelledby="share-title"><h2 id="share-title">@t.Share</h2>
+<ul>
+@foreach (var s in share)
+{
+<li><a href="@s.Href" target="_blank" rel="noopener noreferrer">@s.Name</a></li>
+}
+<li><button type="button" class="copy-url" data-url="@url" data-done="@t.Copied" hidden>@t.CopyUrl</button></li>
+</ul>
+</section>
+<section class="kofi" aria-labelledby="kofi-title"><h2 id="kofi-title">@t.Kofi</h2>
+<p>@t.KofiText</p>
+<p><a href="https://ko-fi.com/yui5m" target="_blank" rel="noopener">@t.KofiButton</a></p>
+</section>
+@if (post.Lang == Lang.Ja)
+{
+<section class="newsletter" aria-labelledby="newsletter-title"><h2 id="newsletter-title">更新のお知らせ</h2>
+<p>新しい記事を公開したらお知らせします。</p>
+<form action="https://buttondown.com/api/emails/embed-subscribe/doa" method="post" target="_blank">
+<label class="visually-hidden" for="newsletter-email">メールアドレス</label>
+<input id="newsletter-email" type="email" name="email" required placeholder="your@email.com" autocomplete="email">
+<button type="submit">登録</button>
+</form>
+</section>
+}
+<section class="author" aria-label="@t.Author">
+<img src="/static/images/avatar.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
+<div>
+<p class="author-name"><a href="@p.L("/blog/about/")">@t.Author</a></p>
+<p class="muted">@t.Subtitle</p>
+<ul class="author-links">
+<li><a href="@p.L("/")">Doa</a></li>
+@foreach (var s in Site.Social)
+{
+<li><a href="@s.Url" rel="me">@s.Name</a></li>
+}
+</ul>
+</div>
+</section>
+@if (Model.Related.Count > 0)
+{
+<section class="related" aria-labelledby="related-title"><h2 id="related-title">@t.Related</h2>
+<ul>
+@foreach (var r in Model.Related)
+{
+<li><a href="@r.Path">@r.Title</a> <span class="muted">@r.Published.ToString("yyyy-MM-dd", inv)</span></li>
+}
+</ul>
+</section>
+}
+@if (Model.Newer is not null || Model.Older is not null)
+{
+<nav class="neighbors" aria-label="@t.Newer / @t.Older">
+@if (Model.Newer is { } n)
+{
+<a class="newer" href="@n.Path"><span class="muted">@t.Newer</span>@n.Title</a>
+}
+@if (Model.Older is { } o)
+{
+<a class="older" href="@o.Path"><span class="muted">@t.Older</span>@o.Title</a>
+}
+</nav>
+}
+<p class="back-to-top"><a href="#top">@t.BackToTop</a></p>
+</footer>
+</article>
+@if (!Model.Preview)
+{
+<section class="comments" id="comments" aria-labelledby="comments-title"><h2 id="comments-title">@t.CommentsTitle</h2>
+<div id="yosegaki" data-server="https://yk.doany.io" data-page="@post.ThreadKey" data-url="@url"></div>
+</section>
+}

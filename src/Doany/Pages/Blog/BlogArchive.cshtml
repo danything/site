@@ -1,0 +1,45 @@
+@inherits RazorSlice<ArchiveModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@* アーカイブ (/blog/archive/)。?tag= か ?category= で絞り込む (どれも起動時に描いておく)。年ごとに並べる *@
+@functions {
+	public LayoutModel LayoutModel => new(Model.Page, Model.Filter is { } f ? $"{Model.T.Archive}: {f.Value}" : Model.T.Archive, Model.T.Description, Css: ["blog.css"],
+		Head: new(Feed: Model.Page.L("/blog/rss.xml")), Scripts: ["blog.js"]);
+}
+@{
+	var p = Model.Page;
+	var t = Model.T;
+	var archive = p.L("/blog/archive/");
+	var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+<header class="blog-head">
+<h1>@t.Archive@if (Model.Filter is { } f){<span class="muted"> · @(f.Kind == "tag" ? "#" : "")@f.Value</span>}</h1>
+<p class="muted">@t.PostCount(Model.Cards.Count)</p>
+</header>
+@await RenderPartialAsync(BlogNav.Create(new(p, t)))
+<div class="archive-filters">
+<section aria-labelledby="archive-categories"><h2 id="archive-categories">@t.Categories</h2>
+<ul class="tags">
+<li><a href="@archive" aria-current="@(Model.Filter is null ? "page" : null)">@t.All</a></li>
+@foreach (var (name, count) in Model.Categories)
+{
+<li><a href="@(archive + "?category=" + Uri.EscapeDataString(name))" aria-current="@(Model.Filter == ("category", name) ? "page" : null)">@name <span class="muted">@count</span></a></li>
+}
+</ul></section>
+<section aria-labelledby="archive-tags"><h2 id="archive-tags">@t.Tags</h2>
+<ul class="tags">
+@foreach (var (name, count) in Model.Tags)
+{
+<li><a href="@(archive + "?tag=" + Uri.EscapeDataString(name))" aria-current="@(Model.Filter == ("tag", name) ? "page" : null)">#@name <span class="muted">@count</span></a></li>
+}
+</ul></section>
+</div>
+@foreach (var year in Model.Cards.GroupBy(c => c.Post.Published.Year))
+{
+<section class="archive-year" aria-labelledby="y@(year.Key)"><h2 id="y@(year.Key)">@year.Key.ToString(inv)</h2>
+<ol class="archive-list">
+@foreach (var c in year)
+{
+<li><time datetime="@c.Post.Published.ToString("yyyy-MM-dd", inv)">@c.Post.Published.ToString("MM-dd", inv)</time> <a href="@c.Post.Path">@c.Post.Title</a>@if (c.Comments is > 0 and var n){<span class="muted"> · @t.Comments(n)</span>}</li>
+}
+</ol></section>
+}

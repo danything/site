@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Doany.Blog;
 using Doany.Corp;
 
 namespace Doany;
@@ -34,7 +35,14 @@ public static class App
         // 1 時間に 5 回まで (IP ごと)
         var limiter = new RateLimiter(5, TimeSpan.FromHours(1));
         var contact = new Contact(http, settings.Contact, limiter, settings.Time, app.Logger);
-        var corp = await CorpSite.Create(new Assets(settings.WebRoot), contact, settings.TurnstileSiteKey);
+        // ブログ (Blog/)。記事は起動時に全部読んで描く。コードの色の CSS は assets に足す
+        var assets = new Assets(settings.WebRoot);
+        var highlighter = new Highlighter();
+        var posts = new Posts(settings.BlogRoot, new Markdown(highlighter, new Images(settings.WebRoot)));
+        var corp = await CorpSite.Create(assets, contact, settings.TurnstileSiteKey, BlogSite.SitemapEntries(posts));
+        var blog = await BlogSite.Create(assets, posts, highlighter, new Live(http, settings.BlogCommentsUrl, settings.BlogGitHubToken, app.Logger), corp, settings.BlogPreviewToken, settings.WebRoot);
+        if (settings.BlogRefresh)
+            _ = Task.Run(() => blog.Refresh(app.Lifetime.ApplicationStopping));
         var prune = settings.Time.CreateTimer(_ => limiter.Prune(settings.Time.GetUtcNow().ToUnixTimeMilliseconds()), null, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
         app.Lifetime.ApplicationStopping.Register(prune.Dispose);
 
@@ -50,7 +58,9 @@ public static class App
                     await ctx.Response.WriteAsync("ok\n");
                     return;
                 }
-                await corp.Handle(ctx);
+                // b.doany.io (旧ブログ) は転送だけ。doany.io はブログ (と旧ブログのパス) を先に見て、ほかは corp
+                if (ctx.Request.Host.Host.Equals(Legacy.OldHost, StringComparison.OrdinalIgnoreCase)) await blog.HandleOld(ctx);
+                else if (!await blog.Handle(ctx)) await corp.Handle(ctx);
             }
             catch (Exception e) when (!ctx.Response.HasStarted && e is not OperationCanceledException)
             {

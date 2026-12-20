@@ -14,6 +14,8 @@ public sealed class Served(byte[] body, string contentType, string cacheControl)
     static readonly HashSet<string> Compressible = ["text/html", "text/css", "text/javascript", "text/plain", "application/xml", "image/svg+xml"];
 
     readonly Lazy<byte[]?> br = new(() => Compressible.Contains(contentType.Split(';')[0]) ? Brotli(body) : null);
+    /// <summary>中身の SHA-256 から作る ETag。br でも元のままでも同じ値なので弱い ETag (W/) にする</summary>
+    readonly Lazy<string> etag = new(() => "W/\"" + Base64Url.EncodeToString(SHA256.HashData(body))[..16] + "\"");
 
     public byte[] Body => body;
     public string ContentType => contentType;
@@ -25,6 +27,7 @@ public sealed class Served(byte[] body, string contentType, string cacheControl)
     public Task Write(HttpContext http, string vary = "Accept-Encoding")
     {
         var res = http.Response;
+        res.Headers.ETag = etag.Value;
         res.ContentType = contentType;
         res.Headers.CacheControl = cacheControl;
         res.Headers.Vary = vary;
@@ -34,9 +37,18 @@ public sealed class Served(byte[] body, string contentType, string cacheControl)
             res.Headers.ContentEncoding = "br";
             bytes = compressed;
         }
+        // 弱い比較 (If-None-Match の W/ の有無は見ない)。200 のときだけ (404・410 のページは 304 にしない)
+        if (res.StatusCode == StatusCodes.Status200OK && http.Request.Headers.IfNoneMatch.Any(v => v is not null && v.Split(',').Any(t => t.Trim() == "*" || Weak(t.Trim()) == Weak(etag.Value))))
+        {
+            res.StatusCode = StatusCodes.Status304NotModified;
+            res.Headers.ContentEncoding = default;
+            return Task.CompletedTask;
+        }
         res.ContentLength = bytes.Length;
         return HttpMethods.IsHead(http.Request.Method) ? Task.CompletedTask : res.Body.WriteAsync(bytes).AsTask();
     }
+
+    static string Weak(string tag) => tag.StartsWith("W/", StringComparison.Ordinal) ? tag[2..] : tag;
 
     /// <summary>Accept-Encoding に br があるか (q=0 で断られていないか)</summary>
     public static bool AcceptsBrotli(string? header) =>
@@ -102,6 +114,16 @@ public sealed partial class Assets
 
     /// <summary>assets/ の下のファイルの URL ("site.css" → "/assets/site.AbCd1234.css")</summary>
     public string Url(string name) => urls.TryGetValue(name, out var url) ? url : throw new FileNotFoundException(name);
+
+    /// <summary>起動時に作ったもの (コードの色の CSS など) を assets/ の下の名前で足す</summary>
+    public void Add(string name, byte[] bytes)
+    {
+        var hash = Base64Url.EncodeToString(SHA256.HashData(bytes))[..8];
+        var dot = name.LastIndexOf('.');
+        var url = $"/_astro/{name[..dot]}.{hash}{name[dot..]}";
+        urls[name] = url;
+        byPath[url] = new(bytes, TypeOf(name), Cache.Immutable);
+    }
 
     public bool TryGet(string path, out Served served) => byPath.TryGetValue(path, out served!);
 

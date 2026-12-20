@@ -1,0 +1,25 @@
+@inherits RazorSlice<SearchModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 検索 (/blog/search/?q=)。サーバーで探して描く。検索には出さない *@
+@functions {
+	public LayoutModel LayoutModel => new(Model.Page, Model.Query.Length > 0 ? $"{Model.T.Search}: {Model.Query}" : Model.T.Search, Model.T.Description,
+		NoIndex: true, Css: ["blog.css"], Scripts: ["blog.js"]);
+}
+<header class="blog-head">
+<h1>@Model.T.Search</h1>
+</header>
+@await RenderPartialAsync(BlogNav.Create(new(Model.Page, Model.T, Model.Query)))
+@if (Model.Hits is { } hits)
+{
+<p class="muted" role="status">@Model.T.SearchResult(Model.Query, hits.Count)</p>
+@if (hits.Count == 0)
+{
+<p>@Model.T.SearchEmpty</p>
+}
+<div class="post-list">
+@foreach (var hit in hits)
+{
+@await RenderPartialAsync(BlogCard.Create(new(Model.Page, Model.T, new(hit.Post, null), hit.Snippet)))
+}
+</div>
+}
