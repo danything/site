@@ -41,6 +41,8 @@ jobs:
             FILES="$INPUT_FILES"
           else
             # 追加 (A) されたファイルのみ。既存記事の修正では配信しない。
+            # 1 回の push に複数のコミットがあると直前のコミットが浅いクローンに無いので取ってくる
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "$BEFORE"
             FILES=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" \
               -- 'blog/posts/**.md' | tr '\n' ' ')
           fi

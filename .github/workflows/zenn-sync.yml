@@ -9,6 +9,7 @@ on:
     paths:
       - "blog/posts/**.md"
       - "web/ci/zenn-sync.ts"
+      - "web/ci/frontmatter.ts"
   workflow_dispatch:
 
 permissions:
