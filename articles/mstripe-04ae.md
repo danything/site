@@ -22,7 +22,7 @@ published_at: 2018-08-26
 
 まず磁気ストライプ内のデータだがMSR705と付属のソフトウェアを使用し内部データを読み取りネット上の情報等を参考にまとめた。ネット上の情報に関しては[こちら](https://en.wikipedia.org/wiki/Magnetic_stripe_card)を参考にした。
 
-![スクリーンショット](https://b.doany.io/static/images/blog/mstripe0.webp)
+![スクリーンショット](https://doany.io/static/images/blog/mstripe0.webp)
 
 上記が読み取ったデータであるサンプルにはアクティベートを行っていないおさいふポンタを使用した。クレジットカードはTrack1, Track2, Track3がありそれが縦に並ぶような形で配置されています。(※国内で発行されている殆どのクレジットカードはTrack3はありません)磁気ストライプ内の番号に関して上記を例に簡単に解説をつけると下記の通りです。  
 Track1  
@@ -82,4 +82,4 @@ Track2
 
 ---
 
-初出: https://b.doany.io/posts/mstripe/
+初出: https://doany.io/blog/mstripe/

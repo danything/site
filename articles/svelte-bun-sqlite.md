@@ -160,4 +160,4 @@ bunのままだと何が困ったかというと、まずチューナーを取�
 
 ---
 
-初出: https://b.doany.io/posts/svelte-bun-sqlite/
+初出: https://doany.io/blog/svelte-bun-sqlite/
