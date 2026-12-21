@@ -38,9 +38,9 @@ FROM ${SDK_IMAGE} AS src
 WORKDIR /src
 # コードの色付け (Blog/Highlighter.cs) の文法とテーマ。shiki の tm-grammars・tm-themes (MIT) から使うものだけ取る
 # renovate: datasource=npm depName=tm-grammars
-ARG TM_GRAMMARS_VERSION=1.32.22
+ARG TM_GRAMMARS_VERSION=1.33.0
 # renovate: datasource=npm depName=tm-themes
-ARG TM_THEMES_VERSION=1.12.12
+ARG TM_THEMES_VERSION=1.12.13
 ADD https://registry.npmjs.org/tm-grammars/-/tm-grammars-${TM_GRAMMARS_VERSION}.tgz /tmp/tm-grammars.tgz
 ADD https://registry.npmjs.org/tm-themes/-/tm-themes-${TM_THEMES_VERSION}.tgz /tmp/tm-themes.tgz
 COPY Directory.Build.props Doany.slnx global.json ./
