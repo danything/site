@@ -1,7 +1,6 @@
 {
   "extends": [
     "github>5ym/repo-config",
-    "helpers:pinGitHubActionDigests",
     "docker:pinDigests",
     "customManagers:dockerfileVersions"
   ],
