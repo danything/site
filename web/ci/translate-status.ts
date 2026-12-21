@@ -17,10 +17,9 @@ const POSTS_DIR = "blog/posts";
 const POSTS_EN_DIR = "blog/posts-en";
 
 export function sourceHash(file: string): string {
-  return createHash("sha256")
-    .update(fs.readFileSync(file))
-    .digest("hex")
-    .slice(0, 16);
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- このリポジトリの記事のパス (CI と手元のコマンドの引数)
+  const bytes = fs.readFileSync(file);
+  return createHash("sha256").update(bytes).digest("hex").slice(0, 16);
 }
 
 type Status = {
@@ -33,7 +32,9 @@ type Status = {
 };
 
 function mdFiles(dir: string): string[] {
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- dir は固定の blog/ の下
   if (!fs.existsSync(dir)) return [];
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- dir は固定の blog/ の下
   return fs
     .readdirSync(dir)
     .filter((name) => name.endsWith(".md"))
@@ -45,6 +46,7 @@ export function translateStatus(): Status {
   for (const name of mdFiles(POSTS_DIR)) {
     const source = path.join(POSTS_DIR, name);
     const target = path.join(POSTS_EN_DIR, name);
+    // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- blog/ の下を readdir した名前
     if (!fs.existsSync(target)) {
       status.missing.push({ source, target });
     } else if (parsePost(target)?.fm.sourceHash !== sourceHash(source)) {
@@ -52,6 +54,7 @@ export function translateStatus(): Status {
     }
   }
   for (const name of mdFiles(POSTS_EN_DIR)) {
+    // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- blog/ の下を readdir した名前
     if (!fs.existsSync(path.join(POSTS_DIR, name)))
       status.orphaned.push(path.join(POSTS_EN_DIR, name));
   }

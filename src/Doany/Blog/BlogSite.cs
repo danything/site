@@ -273,6 +273,7 @@ public sealed class BlogSite
             }
             if (!path.EndsWith('/') && (current.Pages.ContainsKey(path + "/") || basePath == "/blog/search"))
             {
+                // nosemgrep: csharp_endpoint_rule-UnvalidatedRedirect -- 同じホストの既知のページへ末尾の / を足すだけ (パスは既知のページに限る)
                 Redirect(http, req.Path.ToUriComponent() + "/" + query);
                 return true;
             }

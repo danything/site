@@ -135,6 +135,7 @@ for (const name of fs.readdirSync(POSTS_DIR).sort()) {
   }
   front.push("---");
 
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- このリポジトリの記事のフロントマターから作る名前 (CI で自分のリポジトリだけを触る)
   fs.writeFileSync(
     path.join(OUT_DIR, `${zennSlug}.md`),
     `${front.join("\n")}\n\n${convertBody(body, slug)}`,
@@ -179,6 +180,7 @@ for (const [zennSlug, { title, emoji, publishedAt }] of Object.entries(
     `published_at: ${publishedAt}`,
     "---",
   ];
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- 名前は RETIRED の固定の表
   fs.writeFileSync(
     path.join(OUT_DIR, `${zennSlug}.md`),
     `${front.join("\n")}\n\nこの記事は削除しました。\n`,
@@ -190,6 +192,7 @@ for (const [zennSlug, { title, emoji, publishedAt }] of Object.entries(
 // 元記事が消えた分の掃除
 for (const name of fs.readdirSync(OUT_DIR)) {
   if (name.endsWith(".md") && !generated.has(name)) {
+    // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- articles/ を readdir した名前 (CI で自分のリポジトリだけを触る)
     fs.unlinkSync(path.join(OUT_DIR, name));
     console.log(`削除: ${name}`);
   }
