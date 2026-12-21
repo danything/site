@@ -84,7 +84,8 @@ public static class App
             }
             catch (Exception e) when (!ctx.Response.HasStarted && e is not OperationCanceledException)
             {
-                app.Logger.LogError("error: {Method} {Path}: {Message}", ctx.Request.Method, ctx.Request.Path, e.Message);
+                // パスは %0A などで改行を含みうる。ログの行を偽らせないよう改行を消す
+                app.Logger.LogError("error: {Method} {Path}: {Message}", OneLine(ctx.Request.Method), OneLine(ctx.Request.Path.ToString()), e.Message);
                 ctx.Response.Clear();
                 foreach (var (name, value) in SecurityHeaders) ctx.Response.Headers[name] = value;
                 ctx.Response.StatusCode = 500;
@@ -97,4 +98,7 @@ public static class App
 
     /// <summary>ページの HTML の書き出しで日本語を &amp;#x..; にしない (&lt; &gt; &amp; " は変わらず逃がす)</summary>
     public static readonly HtmlEncoder Html = HtmlEncoder.Create(UnicodeRanges.All);
+
+    /// <summary>ログに入れる要求の値から改行を消す (1 件が 1 行のまま)</summary>
+    static string OneLine(string s) => s.Replace("\r", "").Replace("\n", "");
 }
