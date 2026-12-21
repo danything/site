@@ -6,6 +6,7 @@ export type Frontmatter = Record<string, string | undefined>;
 export function parsePost(
   file: string,
 ): { fm: Frontmatter; body: string } | null {
+  // nosemgrep: javascript_pathtraversal_rule-non-literal-fs-filename -- このリポジトリの記事のパスだけが渡る (CI のスクリプト)
   const raw = fs.readFileSync(file, "utf8");
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!m) return null;

@@ -44,6 +44,7 @@ async function font(text: string, weight: 400 | 700): Promise<ArrayBuffer> {
 function frontmatter(raw: string): { title?: string; draft: boolean } {
   const head = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
   const value = (key: string) => {
+    // nosemgrep: javascript_dos_rule-non-literal-regexp -- key は呼ぶ側の固定の文字列 (title・draft)
     const v = head.match(new RegExp(`^${key}:\\s*(.*?)\\s*$`, "m"))?.[1];
     if (v === undefined) return undefined;
     if (v.startsWith('"')) return JSON.parse(v.replace(/\s+#.*$/, ""));

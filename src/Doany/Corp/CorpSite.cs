@@ -152,6 +152,7 @@ public sealed partial class CorpSite
         var key = path.EndsWith('/') ? path : path + "/";
         if (Moved.TryGetValue(key, out var moved))
         {
+            // nosemgrep: csharp_endpoint_rule-UnvalidatedRedirect -- 行き先は Moved の固定の表のパス
             Redirect(res, moved.Path + search + moved.Hash);
             return;
         }
@@ -162,6 +163,7 @@ public sealed partial class CorpSite
         }
         if (!path.EndsWith('/') && Has(path + "/"))
         {
+            // nosemgrep: csharp_endpoint_rule-UnvalidatedRedirect -- 同じホストの既知のページへ末尾の / を足すだけ (パスは既知のページに限る)
             Redirect(res, req.Path.ToUriComponent() + "/" + search);
             return;
         }

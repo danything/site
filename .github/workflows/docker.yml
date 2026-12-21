@@ -16,6 +16,9 @@ on:
 env:
   REGISTRY: ghcr.io
 
+# ジョブごとに permissions を書く (一番上は何も渡さない)
+permissions: {}
+
 jobs:
   # PR(と main 以外のブランチでの workflow_dispatch)では、ビルドが通るかだけを確かめる
   build:
