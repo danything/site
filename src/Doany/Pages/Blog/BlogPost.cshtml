@@ -1,8 +1,8 @@
 @inherits RazorSlice<PostModel>
 @implements IUsesLayout<Layout, LayoutModel>
 @*
-	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (画像があれば画像に題を重ねる hero。題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次 → 本文 → 書き手 →
-	シェア (とライセンスの 1 行)・応援 → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。目次・コピー・拡大表示は blog.js
+	記事 (/blog/<slug>/・/en/blog/<slug>/)。頭 (画像があれば画像に題を重ねる hero。題・日付・カテゴリ・タグ・読む時間) → 英訳の注記 → 目次と書き手 → 本文 →
+	シェア (とライセンスの 1 行) → 関連記事 → 前後の記事 → コメント (BlogComments.cshtml)。書き手 (BlogAuthor.cshtml) は、広い画面では目次の下で記事の終わりまで付いてきて、狭い画面ではシェアの後に出す (本文を押し下げない)。目次・コピー・拡大表示は blog.js
 *@
 @functions {
 	public LayoutModel LayoutModel => new(Model.Page, Model.Post.Title, Model.Post.Summary, NoIndex: Model.Preview, Css: Model.Comments is null ? ["blog.css", "blog-code.css"] : ["blog.css", "blog-code.css", "comments.css"],
@@ -18,15 +18,16 @@
 	var license = t.LicenseNote.Split("{link}");
 	var shareText = Uri.EscapeDataString(post.Title);
 	var shareUrl = Uri.EscapeDataString(url);
-	(string Name, string Href)[] share =
+	(string Icon, string Name, string Href)[] share =
 	[
-		("X", $"https://x.com/intent/post?text={shareText}&url={shareUrl}"),
-		("Threads", $"https://www.threads.net/intent/post?text={shareText}%20{shareUrl}"),
-		("Bluesky", $"https://bsky.app/intent/compose?text={shareText}%20{shareUrl}"),
-		(post.Lang == Lang.En ? "Hatena Bookmark" : "はてなブックマーク", $"https://b.hatena.ne.jp/entry/s/{url["https://".Length..]}"),
+		("x", "X", $"https://x.com/intent/post?text={shareText}&url={shareUrl}"),
+		("threads", "Threads", $"https://www.threads.net/intent/post?text={shareText}%20{shareUrl}"),
+		("bluesky", "Bluesky", $"https://bsky.app/intent/compose?text={shareText}%20{shareUrl}"),
+		("hatenabookmark", post.Lang == Lang.En ? "Hatena Bookmark" : "はてなブックマーク", $"https://b.hatena.ne.jp/entry/s/{url["https://".Length..]}"),
 	];
+	var icons = p.Asset("img/icons.svg");
 }
-<article class="post" id="top">
+<article class="post">
 <header class="post-head">
 @if (post.Image is { } image)
 {
@@ -70,6 +71,7 @@ else
 }
 </header>
 <div class="post-body">
+<div class="post-side">
 @if (toc.Count > 1)
 {
 <nav class="toc" aria-labelledby="toc-title"><details open><summary id="toc-title">@t.Toc</summary>
@@ -80,38 +82,23 @@ else
 }
 </ol></details></nav>
 }
+@await RenderPartialAsync(BlogAuthor.Create(Model))
+</div>
 <div class="prose">
 @(new HtmlString(Model.Html))
 </div>
-</div>
 <footer class="post-foot">
-<section class="author" aria-label="@t.Author">
-<img src="/static/images/avatar.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
-<div>
-<p class="author-name"><a href="@p.L(Site.Profile)" rel="author">@t.Author</a></p>
-<p class="muted">@t.Subtitle</p>
-<ul class="author-links">
-<li><a href="@p.L("/")">Doa</a></li>
-@foreach (var s in Site.Social)
-{
-<li><a href="@s.Url" rel="me">@s.Name</a></li>
-}
-</ul>
-</div>
-</section>
 <section class="share" aria-labelledby="share-title"><h2 id="share-title">@t.Share</h2>
 <ul>
 @foreach (var s in share)
 {
-<li><a href="@s.Href" target="_blank" rel="noopener noreferrer">@s.Name</a></li>
+<li><a href="@s.Href" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="@icons#@s.Icon"></use></svg>@s.Name</a></li>
 }
-<li><button type="button" class="copy-url" data-url="@url" data-done="@t.Copied" hidden>@t.CopyUrl</button></li>
+<li><button type="button" class="copy-url" data-url="@url" data-done="@t.Copied" hidden><svg class="icon" aria-hidden="true"><use href="@icons#link"></use></svg><span aria-live="polite">@t.CopyUrl</span></button></li>
 </ul>
 <p class="license muted">@license[0]<a href="@BlogSite.LicenseUrl" rel="license">CC BY-NC-SA 4.0</a>@license[1]</p>
 </section>
-<section class="kofi" aria-labelledby="kofi-title"><h2 id="kofi-title">@t.Kofi</h2>
-<p>@t.KofiText <a href="https://ko-fi.com/yui5m" target="_blank" rel="noopener">@t.KofiButton</a></p>
-</section>
+@await RenderPartialAsync(BlogAuthor.Create(Model))
 @if (Model.Related.Count > 0)
 {
 <section class="related" aria-labelledby="related-title"><h2 id="related-title">@t.Related</h2>
@@ -136,8 +123,8 @@ else
 }
 </nav>
 }
-<p class="back-to-top"><a href="#top">@t.BackToTop</a></p>
 </footer>
+</div>
 </article>
 @if (Model.Comments is { } comments)
 {

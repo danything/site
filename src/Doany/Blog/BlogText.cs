@@ -7,6 +7,7 @@ public sealed record BlogText
     public required string Subtitle { get; init; }
     public required string Description { get; init; }
     public required string Author { get; init; }
+    public required string AuthorLabel { get; init; }
     public required string Posts { get; init; }
     public required string Archive { get; init; }
     public required string About { get; init; }
@@ -32,13 +33,10 @@ public sealed record BlogText
     public required string Share { get; init; }
     public required string CopyUrl { get; init; }
     public required string Copied { get; init; }
-    public required string Kofi { get; init; }
-    public required string KofiText { get; init; }
     public required string KofiButton { get; init; }
     public required string Related { get; init; }
     public required string Newer { get; init; }
     public required string Older { get; init; }
-    public required string BackToTop { get; init; }
     public required string CopyCode { get; init; }
     public required string Close { get; init; }
     public required string Draft { get; init; }
@@ -51,6 +49,7 @@ public sealed record BlogText
         Subtitle = "気ままな備忘録",
         Description = "Linux やネットワーク、Web アプリ開発から、車のコーディングや登録手続きまで、実際に試して分かったことを書き留めている備忘録です。",
         Author = "丸山 竜輝",
+        AuthorLabel = "書いた人",
         Posts = "記事",
         Archive = "アーカイブ",
         About = "プロフィール",
@@ -75,13 +74,10 @@ public sealed record BlogText
         Share = "シェア",
         CopyUrl = "URL をコピー",
         Copied = "コピーしました",
-        Kofi = "応援",
-        KofiText = "記事が役に立ったら応援していただけると励みになります。",
         KofiButton = "Ko-fi で支援する",
         Related = "関連する記事",
         Newer = "新しい記事",
         Older = "古い記事",
-        BackToTop = "ページの先頭へ",
         CopyCode = "コードをコピー",
         Close = "閉じる",
         Draft = "下書き (公開していません)",
@@ -93,6 +89,7 @@ public sealed record BlogText
         Subtitle = "A casual notebook",
         Description = "Notes on things I've actually tried and figured out — from Linux, networking, and web app development to car coding and vehicle registration paperwork in Japan.",
         Author = "Ryuki Maruyama",
+        AuthorLabel = "Author",
         Posts = "Posts",
         Archive = "Archive",
         About = "About",
@@ -117,13 +114,10 @@ public sealed record BlogText
         Share = "Share",
         CopyUrl = "Copy URL",
         Copied = "Copied",
-        Kofi = "Support",
-        KofiText = "If a post helped you out, your support keeps me going.",
         KofiButton = "Support me on Ko-fi",
         Related = "Related posts",
         Newer = "Newer post",
         Older = "Older post",
-        BackToTop = "Back to top",
         CopyCode = "Copy code",
         Close = "Close",
         Draft = "Draft (not published)",

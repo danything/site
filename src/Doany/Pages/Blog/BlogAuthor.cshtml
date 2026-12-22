@@ -1,0 +1,21 @@
+@inherits RazorSlice<PostModel>
+@*
+	書き手 (顔・名前・SNS・Ko-fi)。応援は書いた人へ直接届くよう、サイトではなくここに置く。
+	記事の中に 2 回描き、画面の幅でどちらか片方だけ見せる (blog.css)
+*@
+@{
+	var p = Model.Page;
+	var t = Model.T;
+	var icons = p.Asset("img/icons.svg");
+}
+<section class="author" aria-label="@t.AuthorLabel">
+<img src="/static/images/avatar.webp" alt="" width="48" height="48" loading="lazy" decoding="async">
+<p class="author-name"><a href="@p.L(Site.Profile)" rel="author">@t.Author</a></p>
+<ul class="author-links">
+@foreach (var s in Site.Social)
+{
+<li><a href="@s.Url" rel="me" aria-label="@s.Name" title="@s.Name"><svg class="icon" aria-hidden="true"><use href="@icons#@s.Name.ToLowerInvariant()"></use></svg></a></li>
+}
+</ul>
+<p class="author-support"><a href="@Site.Support" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="@icons#kofi"></use></svg>@t.KofiButton</a></p>
+</section>
