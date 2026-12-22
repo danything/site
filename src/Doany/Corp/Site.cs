@@ -39,6 +39,7 @@ public static class Site
     public static readonly Link GitHubUser = new("5ym", "https://github.com/5ym");
 
     /// <summary>SNS (ブログの profileConfig と同じ)</summary>
+    // 足すときは wwwroot/assets/img/icons.svg にも同じ名前 (小文字) の印を足す (ブログの書いた人のカード)
     public static readonly Link[] Social =
     [
         new("GitHub", "https://github.com/5ym/"),
@@ -49,6 +50,9 @@ public static class Site
         new("LinkedIn", "https://www.linkedin.com/in/yui/"),
         new("YouTube", "https://www.youtube.com/channel/UCJWogAotKEJ70bs_e19yMyQ"),
     ];
+
+    /// <summary>書き手への応援 (Ko-fi)</summary>
+    public const string Support = "https://ko-fi.com/yui5m";
 
     /// <summary>事業内容の並び (トップの事業の件の #id にもなる)</summary>
     public static readonly string[] Business = ["dev", "web", "cars", "registration", "services"];

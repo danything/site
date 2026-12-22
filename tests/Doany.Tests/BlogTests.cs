@@ -155,12 +155,19 @@ public sealed partial class AppTests
         Assert.Contains("class=\"toc\"", post);
         var en = await Text(await Get(http, "/en/blog/blog-on-dotnet/"));
         Assert.Contains("hreflang=\"ja\"", en);
-        // 記事の下は 書き手 → シェア (とライセンスの 1 行) → 応援。題・URL・日付を並べ直したカードは置かない
+        // 記事の下は シェア (とライセンスの 1 行) → 書き手 (Ko-fi 付き。狭い画面用)。広い画面用の書き手は目次の下。題・URL・日付を並べ直したカードは置かない
         foreach (var (html, note) in new[] { (post, "この記事は <a"), (en, "This post is licensed under <a") })
         {
             var foot = html[html.IndexOf("<footer class=\"post-foot\">", StringComparison.Ordinal)..];
-            Assert.IsLessThan(foot.IndexOf("class=\"share\"", StringComparison.Ordinal), foot.IndexOf("class=\"author\"", StringComparison.Ordinal));
-            Assert.IsLessThan(foot.IndexOf("class=\"kofi\"", StringComparison.Ordinal), foot.IndexOf("class=\"share\"", StringComparison.Ordinal));
+            Assert.Contains("class=\"share\"", foot);
+            Assert.IsLessThan(foot.IndexOf("class=\"author\"", StringComparison.Ordinal), foot.IndexOf("class=\"share\"", StringComparison.Ordinal));
+            var side = html[html.IndexOf("class=\"post-side\"", StringComparison.Ordinal)..html.IndexOf("class=\"prose\"", StringComparison.Ordinal)];
+            Assert.Contains("class=\"toc\"", side);
+            Assert.IsLessThan(side.IndexOf("class=\"author\"", StringComparison.Ordinal), side.IndexOf("class=\"toc\"", StringComparison.Ordinal));
+            foreach (var part in new[] { side, foot }) Assert.Contains("https://ko-fi.com/", part);
+            // 印は全部スプライトにある
+            var sprite = await Text(await Get(http, Regex.Match(html, "href=\"(/assets/img/icons[^\"#]+)#").Groups[1].Value));
+            foreach (Match m in Regex.Matches(html, "/assets/img/icons[^\"#]+#([^\"]+)\"")) Assert.Contains($"id=\"{m.Groups[1].Value}\"", sprite);
             Assert.Contains(note, foot);
             Assert.Contains("rel=\"license\"", foot);
             Assert.DoesNotContain("license-title", foot);

@@ -7,16 +7,28 @@
  */
 /// <reference lib="dom" />
 
+// 続けて押しても元の字に戻るよう、元の字は最初に 1 回だけ覚える
+const flashing = new Map<
+  HTMLElement,
+  { before: string | null; timer: number }
+>();
 const flash = (button: HTMLElement, text: string) => {
-  const before = button.textContent;
+  const now = flashing.get(button);
+  clearTimeout(now?.timer);
+  const before = now ? now.before : button.textContent;
   button.textContent = text;
-  setTimeout(() => (button.textContent = before), 1500);
+  const timer = window.setTimeout(() => {
+    button.textContent = before;
+    flashing.delete(button);
+  }, 1500);
+  flashing.set(button, { before, timer });
 };
 
 const copy = async (button: HTMLElement, text: string, done = "") => {
   try {
     await navigator.clipboard.writeText(text);
-    flash(button, done);
+    // 印 (svg) は残し、字だけ替える
+    flash(button.querySelector("span") ?? button, done);
   } catch {
     // 許されないときは何もしない
   }
@@ -50,7 +62,7 @@ if (navigator.clipboard) {
   }
 }
 
-const toc = document.querySelector(".toc");
+const toc = document.querySelector<HTMLElement>(".toc");
 if (toc && "IntersectionObserver" in window) {
   const links = new Map(
     [...toc.querySelectorAll("a")].map((a) => [
@@ -66,6 +78,12 @@ if (toc && "IntersectionObserver" in window) {
       id === first
         ? a.setAttribute("aria-current", "true")
         : a.removeAttribute("aria-current");
+    // 目次が長くて中で動くとき、選んでいる項目を見える所に入れる (ページは動かさない)
+    const box = toc.getBoundingClientRect();
+    const row = links.get(first)?.getBoundingClientRect();
+    if (row && row.top < box.top) toc.scrollTop -= box.top - row.top;
+    else if (row && row.bottom > box.bottom)
+      toc.scrollTop += row.bottom - box.bottom;
   };
   const observer = new IntersectionObserver((entries) => {
     for (const e of entries) {
