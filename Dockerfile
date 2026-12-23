@@ -15,7 +15,7 @@ ARG BUN_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7
 FROM ${BUN_IMAGE} AS web
 WORKDIR /web
 # renovate: datasource=npm depName=@sveti/blades
-ARG BLADES_VERSION=3.1.4
+ARG BLADES_VERSION=3.1.5
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
 COPY web/ ./
 RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
