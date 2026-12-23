@@ -15,7 +15,7 @@ ARG BUN_IMAGE=oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7
 FROM ${BUN_IMAGE} AS web
 WORKDIR /web
 # renovate: datasource=npm depName=@sveti/blades
-ARG BLADES_VERSION=3.1.5
+ARG BLADES_VERSION=3.1.6
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
 COPY web/ ./
 RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
@@ -38,7 +38,7 @@ FROM ${SDK_IMAGE} AS src
 WORKDIR /src
 # コードの色付け (Blog/Highlighter.cs) の文法とテーマ。shiki の tm-grammars・tm-themes (MIT) から使うものだけ取る
 # renovate: datasource=npm depName=tm-grammars
-ARG TM_GRAMMARS_VERSION=1.34.0
+ARG TM_GRAMMARS_VERSION=1.34.1
 # renovate: datasource=npm depName=tm-themes
 ARG TM_THEMES_VERSION=1.12.13
 ADD https://registry.npmjs.org/tm-grammars/-/tm-grammars-${TM_GRAMMARS_VERSION}.tgz /tmp/tm-grammars.tgz
