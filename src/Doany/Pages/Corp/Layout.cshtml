@@ -1,7 +1,9 @@
 @inherits RazorLayoutSlice<LayoutModel>
 @*
 	doany.io の全ページの枠。ヘッダー (ナビ・言語と明暗の切り替え)・本文・足。
-	動きのスクリプトは site.js の 1 本 (言語の切り替えの Cookie・明暗の切り替え・トップの見分け・問い合わせの送信)
+	動きのスクリプトは site.js の 1 本 (言語の切り替えの Cookie・明暗の切り替え・トップの見分け・問い合わせの送信)。
+	ページの移動は sutto.js (danything/sutto) が本文だけを入れ替える。一部のページだけで読む CSS と JS には data-sutto を付ける。
+	お問い合わせは Turnstile のスクリプトを読むので、普通に移る (data-no-sutto)。data- の属性は null でも消えないので、属性ごと書き出す
 *@
 @{
 	var p = Model.Page;
@@ -16,7 +18,7 @@
 		("/contact/", t.Nav.Contact),
 	];
 }
-<!DOCTYPE html><html lang="@p.Lang.Code()"><head>
+<!DOCTYPE html><html lang="@p.Lang.Code()" data-sutto-transition><head>
 @await RenderPartialAsync(Doany.Pages.Head.Create(CorpHead.Of(Model)))
 @if (Model.Turnstile)
 {
@@ -25,12 +27,12 @@
 <link rel="stylesheet" href="@p.Asset("blades.css")"><link rel="stylesheet" href="@p.Asset("site.css")">
 @foreach (var css in Model.Css ?? [])
 {
-<link rel="stylesheet" href="@p.Asset(css)">
+<link rel="stylesheet" href="@p.Asset(css)" data-sutto="@css">
 }
-<script type="module" src="@p.Asset("site.js")"></script>
+<script type="module" src="@p.Asset("sutto.js")"></script><script type="module" src="@p.Asset("site.js")"></script>
 @foreach (var js in Model.Scripts ?? [])
 {
-<script type="module" src="@p.Asset(js)"></script>
+<script type="module" src="@p.Asset(js)" data-sutto="@js"></script>
 }
 </head>
 <body>
@@ -41,7 +43,7 @@
 @foreach (var l in links)
 {
 	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
-<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)" @(l.Path == "/contact/" ? new HtmlString("data-no-sutto") : HtmlString.Empty)>@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
 }
 @{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
 <li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>

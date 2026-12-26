@@ -63,7 +63,7 @@ danything/blog (b.doany.io、Astro) を、このアプリ (Minimal API + RazorSl
 | OG 画像 | 残す (作り方は「依存」) | 記事ごとの題入りの画像 |
 | about と corp の /company/ | /profile/ にまとめた | 書き手の紹介と /company/ の経歴が重なっていたので、doany.io の /profile/ の 1 ページにした (2026-12-20)。ブログのナビ・書き手のカード・JSON-LD の author はそこを指す |
 
-そのほか今あるもの (記事の目次・見出しのリンク・節の囲み・表の行見出し・GitHub の注記 `> [!NOTE]`・抜粋・更新日・前後の記事・ライセンス・コメント欄・明暗・View Transitions・Speculation Rules・JSON-LD・記事の `og:type=article`・RSS の全文と `<head>` の自動検出・英訳の注記・404/410) はそのまま作る。
+そのほか今あるもの (記事の目次・見出しのリンク・節の囲み・表の行見出し・GitHub の注記 `> [!NOTE]`・抜粋・更新日・前後の記事・ライセンス・コメント欄・明暗・View Transitions・先読み・JSON-LD・記事の `og:type=article`・RSS の全文と `<head>` の自動検出・英訳の注記・404/410) はそのまま作る。
 
 ## 転送
 

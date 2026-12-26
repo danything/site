@@ -461,12 +461,16 @@ section > h2 {
 /* ---- ページの移り変わり ---- */
 /*
  * 同じサイトの中でページを移ると、ヘッダーはそのまま、中身は前のが短く消えて次のがふわっと入る。
- * ナビの下線は前の場所から滑る。JS は使わない (cross-document view transitions)。知らないブラウザはふつうに移る
+ * ナビの下線は前の場所から滑る (view transitions。始めるのは sutto.js で、普通に移るときはブラウザ)。知らないブラウザはすぐ替わる
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
+}
+
+:root {
+  --sutto-color: var(--pico-primary);
 }
 
 main {

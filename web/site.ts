@@ -1,11 +1,13 @@
 /*
- * 全ページで読む 1 本のスクリプト。動きは CSS だけで、ここは次の 4 つだけ。どれも data 属性のある要素があるときだけ動く
+ * 全ページで読む 1 本のスクリプト。動きは CSS だけで、ここは次の 5 つだけ。どれも data 属性のある要素があるときだけ動く
+ * (ページの移動は sutto.js が本文だけを入れ替えるので、入れ替えた後 (sutto:load) にも合わせ直す)
  * - 言語の切り替え ([data-lang-switch]): 選んだ言語を Cookie の lang に置く (1 年)。トップ (/) を開いたときに
  *   サーバーが Accept-Language より先にこれを見る (Shared/Lang.cs)。言語の設定のほかには使わない
  * - 明暗の切り替え ([data-theme-switch]): 押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る。
  *   選んだものは localStorage の theme に置き、<html data-theme> で CSS に効かせる (描く前に戻すのは Head.cshtml)
  * - トップ (.bento): ソフトウェアで描いている端末を見分けて <html data-lite> を付け、動き続ける飾りを止める
- * - 問い合わせ (form[data-contact]): fetch で送る (JavaScript が無ければ普通のフォームの送信になる)
+ * - 問い合わせ (form[data-contact]): fetch で送る (JavaScript が無ければ普通のフォームの送信になる)。このページへは普通に移る
+ * - メールアドレス: Cloudflare が隠して返したものを、入れ替えた後に戻す
  */
 /// <reference lib="dom" />
 
@@ -15,14 +17,18 @@ declare global {
   }
 }
 
-for (const link of document.querySelectorAll<HTMLElement>(
-  "[data-lang-switch]",
-)) {
-  link.addEventListener("click", () => {
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-  });
-}
+/* 押された要素か、それを囲む要素のうち selector に合うもの */
+const pressed = (event: Event, selector: string) =>
+  event.target instanceof Element
+    ? event.target.closest<HTMLElement>(selector)
+    : null;
+
+document.addEventListener("click", (event) => {
+  const link = pressed(event, "[data-lang-switch]");
+  if (!link) return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+});
 
 /* 回る順。OS に合わせるの次は OS と逆の明暗にして、1 回目の押下で必ず見た目が変わるようにする */
 const themeOrder = () =>
@@ -43,45 +49,45 @@ const showTheme = (button: HTMLElement, mode: string) => {
   button.title = label;
 };
 
-for (const button of document.querySelectorAll<HTMLElement>(
-  "[data-theme-switch]",
-)) {
-  showTheme(button, currentTheme());
-  /* 裏で描いたページが開かれたら、合わせ直した明暗 (Head.cshtml) をボタンにも出す */
-  document.addEventListener(
-    "prerenderingchange",
-    () => showTheme(button, currentTheme()),
-    { once: true },
-  );
-  button.addEventListener("click", () => {
-    const modes = themeOrder();
-    const next =
-      modes[(modes.indexOf(currentTheme()) + 1) % modes.length] ?? "auto";
-    const apply = () => {
-      if (next === "auto") delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = next;
-    };
-    /*
-     * 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite、
-     * 種類 (types) を知らないブラウザ (CSS の :active-view-transition-type も効かない) ではすぐ替える
-     */
-    if (
-      "ViewTransition" in window &&
-      "types" in ViewTransition.prototype &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      !("lite" in document.documentElement.dataset)
-    )
-      document.startViewTransition({ update: apply, types: ["theme"] });
-    else apply();
-    try {
-      if (next === "auto") localStorage.removeItem("theme");
-      else localStorage.setItem("theme", next);
-    } catch {
-      /* 保存できない (プライベートブラウズなど) ときは、このページの間だけ効く */
-    }
-    showTheme(button, next);
-  });
-}
+const showThemes = () => {
+  for (const button of document.querySelectorAll<HTMLElement>(
+    "[data-theme-switch]",
+  ))
+    showTheme(button, currentTheme());
+};
+/* 裏で描いたページが開かれたら、合わせ直した明暗 (Head.cshtml) をボタンにも出す */
+document.addEventListener("prerenderingchange", showThemes, { once: true });
+
+document.addEventListener("click", (event) => {
+  const button = pressed(event, "[data-theme-switch]");
+  if (!button) return;
+  const modes = themeOrder();
+  const next =
+    modes[(modes.indexOf(currentTheme()) + 1) % modes.length] ?? "auto";
+  const apply = () => {
+    if (next === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = next;
+  };
+  /*
+   * 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite、
+   * 種類 (types) を知らないブラウザ (CSS の :active-view-transition-type も効かない) ではすぐ替える
+   */
+  if (
+    "ViewTransition" in window &&
+    "types" in ViewTransition.prototype &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !("lite" in document.documentElement.dataset)
+  )
+    document.startViewTransition({ update: apply, types: ["theme"] });
+  else apply();
+  try {
+    if (next === "auto") localStorage.removeItem("theme");
+    else localStorage.setItem("theme", next);
+  } catch {
+    /* 保存できない (プライベートブラウズなど) ときは、このページの間だけ効く */
+  }
+  showTheme(button, next);
+});
 
 /*
  * ソフトウェアで描いている端末 (GPU が無い・ハードウェアアクセラレーションを切ったブラウザ) では合成まで CPU がやるので、
@@ -89,7 +95,8 @@ for (const button of document.querySelectorAll<HTMLElement>(
  * WebGL の描き手の名前で見分ける (Chrome は SwiftShader、Mesa は llvmpipe・softpipe、Windows は Microsoft Basic Render Driver)。
  * WebGL を作れないときもソフトウェアとみなす。結果はどこにも残さず、トップを開くたびに手の空いたときに 1 回だけ見る
  */
-if (document.querySelector(".bento")) {
+const watchBento = () => {
+  if (!document.querySelector(".bento")) return;
   const detect = () => {
     const gl = document.createElement("canvas").getContext("webgl");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -102,7 +109,35 @@ if (document.querySelector(".bento")) {
   };
   if ("requestIdleCallback" in window) requestIdleCallback(detect);
   else setTimeout(detect, 0);
-}
+};
+
+/*
+ * Cloudflare はメールアドレスを隠して返し、ページを読んだときに 1 回だけ戻す。入れ替えた本文と足のものはここで戻す。
+ * 初めの 1 バイトが鍵で、残りをそれで XOR した 16 進の字
+ */
+const decode = (hex: string) => {
+  const [key = 0, ...rest] = (hex.match(/../g) ?? []).map((h) =>
+    Number.parseInt(h, 16),
+  );
+  return String.fromCharCode(...rest.map((c) => c ^ key));
+};
+const showEmails = () => {
+  const path = "/cdn-cgi/l/email-protection#";
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(
+    `a[href^="${path}"]`,
+  ))
+    a.href = `mailto:${decode(a.hash.slice(1))}`;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-cfemail]"))
+    el.replaceWith(decode(el.dataset.cfemail ?? ""));
+};
+
+showThemes();
+watchBento();
+document.addEventListener("sutto:load", () => {
+  showThemes();
+  watchBento();
+  showEmails();
+});
 
 /*
  * 入力の検査はブラウザ (required・maxlength・type="email") に任せ、サーバーの結果だけを表示する。
