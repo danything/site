@@ -42,7 +42,7 @@ jobs:
       - run: bunx playwright install --with-deps chromium
         working-directory: web
 
-      - name: アクセシビリティを調べる
+      - name: アクセシビリティと、ページの移動 (web/a11y/move.spec.ts) を調べる
         run: bunx playwright test
         working-directory: web
         env:

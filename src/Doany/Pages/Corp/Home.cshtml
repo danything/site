@@ -36,7 +36,7 @@
 		.. Site.Oss.Select(o => (o.Id, t.Oss[o.Id].Name, "/works/#oss")),
 	];
 }
-<section class="hero"><div class="glow" aria-hidden="true"></div><div class="hero-text"><p class="facts">@for (var i = 0; i < home.Facts.Length; i++){if (i > 0){<span aria-hidden="true"> ・ </span>}<span>@home.Facts[i]</span>}</p><h1>@Site.Name</h1><p class="hero-lead">@home.Lead</p><div class="actions"><a class="button ring" href="@p.L("/contact/")">@home.CtaContact</a> <a class="button secondary" href="#business">@home.CtaBusiness <span class="arrow down" aria-hidden="true">↓</span></a></div></div>
+<section class="hero"><div class="glow" aria-hidden="true"></div><div class="hero-text"><p class="facts">@for (var i = 0; i < home.Facts.Length; i++){if (i > 0){<span aria-hidden="true"> ・ </span>}<span>@home.Facts[i]</span>}</p><h1>@Site.Name</h1><p class="hero-lead">@home.Lead</p><div class="actions"><a class="button ring" href="@p.L("/contact/")" data-no-sutto>@home.CtaContact</a> <a class="button secondary" href="#business">@home.CtaBusiness <span class="arrow down" aria-hidden="true">↓</span></a></div></div>
 @* 自社サービスの画面を 2 枚、斜めにずらして重ねる。前に重ねる tama がページでいちばん大きい絵 (LCP) なので優先して取る *@
 <div class="hero-shots">
 @await RenderPartialAsync(Shot.Create(new(p, Host(url["tama"]), url["tama"], "tama-light", "tama-dark", home.Shots["tama"], heroSizes, 1280, 800, Priority: true, Class: "shot-front")))
@@ -101,4 +101,4 @@
 }
 </ol></section>
 
-<section class="contact" aria-labelledby="contact" data-reveal><div class="glow" aria-hidden="true"></div><h2 id="contact">@home.ContactTitle</h2><p>@home.ContactBody</p><div class="actions"><a class="button ring" href="@p.L("/contact/")">@home.CtaContact</a> <a class="button secondary" href="mailto:@Site.Email">@Site.Email</a></div></section>
+<section class="contact" aria-labelledby="contact" data-reveal><div class="glow" aria-hidden="true"></div><h2 id="contact">@home.ContactTitle</h2><p>@home.ContactBody</p><div class="actions"><a class="button ring" href="@p.L("/contact/")" data-no-sutto>@home.CtaContact</a> <a class="button secondary" href="mailto:@Site.Email">@Site.Email</a></div></section>

@@ -127,12 +127,15 @@ declare global {
 }
 
 // 裏で描いている間 (Speculation Rules の prerender) は取りに行かない。開かれてから見ている人の一覧を取る
-const host = document.getElementById("yosegaki");
-if (host) {
-  if (document.prerendering)
-    document.addEventListener("prerenderingchange", () => mount(host), {
-      once: true,
-    });
-  else mount(host);
-}
+const start = () => {
+  const host = document.getElementById("yosegaki");
+  if (host) mount(host);
+};
+if (document.prerendering)
+  document.addEventListener("prerenderingchange", start, { once: true });
+else start();
+// sutto.js が別の記事に入れ替えた後。戻る・進むで戻したものは、動いたまま残っている
+document.addEventListener("sutto:load", (e) => {
+  if (!(e as CustomEvent<{ restored: boolean }>).detail.restored) start();
+});
 export {};

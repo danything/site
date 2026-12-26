@@ -7,18 +7,11 @@ namespace Doany.Corp;
 /// <summary>doany.io の &lt;head&gt; (Pages/Head.cshtml に渡すもの)</summary>
 public static class CorpHead
 {
-    /*
-     * ブラウザの Speculation Rules で、サイトの中のページを開かれる前に読んでおく (ブログと同じ)。
-     * - prefetch (HTML だけを取る): 画面のリンクを先に取る (eager)。押したときに通信を待たずに済む
-     * - prerender (裏で描画まで済ませる): 指・マウスを乗せたリンクだけ (moderate)。押したら待たずに切り替わる。
-     *   全部を裏で描くと CPU と通信を使いすぎるので、押しそうなものだけにする
-     * お問い合わせ (/contact/) は prefetch だけにする。裏で描くとボット対策 (Turnstile) の枠を開く前に作ってしまい、
-     * 確かめの期限が開いたときに切れていることがある。読まないのはページではないもの (サイトマップ・画像・問い合わせの API など) と、
-     * 同じページの中への移動・新しいタブで開くもの・ダウンロード
-     */
-    const string Targets = """{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt","/*.png","/static/*","/assets/*","/api/*","/blog/search/*","/en/blog/search/*"]}},{"not":{"selector_matches":["[href^=\"#\"]","[target]","[download]"]}}""";
-    const string SpeculationRules = "{\"prefetch\":[" + Targets + "]},\"eagerness\":\"eager\"}],\"prerender\":[" + Targets
-        + """,{"not":{"href_matches":["/contact/*","/en/contact/*"]}}]},"eagerness":"moderate"}]}""";
+    /// <summary>
+    /// ページの先読みは sutto.js がする。sutto が普通の移動にするリンク (お問い合わせと、言語の違うページ) だけは、
+    /// ブラウザの Speculation Rules で HTML を先に取っておく
+    /// </summary>
+    const string SpeculationRules = """{"prefetch":[{"source":"document","where":{"selector_matches":["[data-no-sutto]","[hreflang]"]},"eagerness":"eager"}]}""";
 
     public static HeadModel Of(LayoutModel m)
     {
