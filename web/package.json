@@ -8,7 +8,7 @@
     "format": "bun lint --no-script --fix && bun fmt --no-script"
   },
   "dependencies": {
-    "takumi-js": "2.24.0"
+    "takumi-js": "2.24.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
