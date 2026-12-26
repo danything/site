@@ -43,7 +43,7 @@
 @foreach (var l in links)
 {
 	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
-<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)" @(l.Path == "/contact/" ? new HtmlString("data-no-sutto") : null)>@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)" @(l.Path == "/contact/" ? new HtmlString("data-no-sutto") : HtmlString.Empty)>@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
 }
 @{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
 <li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
