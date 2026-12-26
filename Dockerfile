@@ -19,7 +19,7 @@ ARG BLADES_VERSION=3.1.6
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
 # ページの移動 (danything/sutto)
 # renovate: datasource=github-releases depName=danything/sutto
-ARG SUTTO_VERSION=v1.2.0
+ARG SUTTO_VERSION=v1.4.0
 ADD --chmod=644 https://github.com/danything/sutto/releases/download/${SUTTO_VERSION}/sutto.js /out/assets/
 COPY web/ ./
 RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
