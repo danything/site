@@ -62,14 +62,26 @@ test("移った後も明暗を切り替えられる", async ({ page }) => {
   expect(await kept(page)).toBe(true);
 });
 
-for (const [name, selector, url] of [
-  ["お問い合わせ", '.nav-links a[href="/contact/"]', /\/contact\/$/],
-  ["言語の切り替え", "[data-lang-switch]", /\/en\/company\/$/],
-] as const)
-  test(`普通に移る: ${name}`, async ({ page }) => {
-    await page.goto("/company/");
-    await mark(page);
-    await page.locator(selector).click();
-    await expect(page).toHaveURL(url);
-    expect(await kept(page)).toBe(false);
-  });
+test("言語を切り替えて、戻る", async ({ page }) => {
+  const html = page.locator("html");
+  const works = page.locator(".nav-links a[href$='/works/']");
+  await page.goto("/company/");
+  await mark(page);
+  await page.locator("[data-lang-switch]").click();
+  await expect(page).toHaveURL(/\/en\/company\/$/);
+  await expect(html).toHaveAttribute("lang", "en");
+  await expect(works).toHaveAttribute("href", "/en/works/");
+  expect(await page.evaluate(() => document.cookie)).toContain("lang=en");
+  await page.goBack();
+  await expect(html).toHaveAttribute("lang", "ja");
+  await expect(works).toHaveAttribute("href", "/works/");
+  expect(await kept(page)).toBe(true);
+});
+
+test("お問い合わせへは普通に移る", async ({ page }) => {
+  await page.goto("/company/");
+  await mark(page);
+  await page.locator('.nav-links a[href="/contact/"]').click();
+  await expect(page).toHaveURL(/\/contact\/$/);
+  expect(await kept(page)).toBe(false);
+});

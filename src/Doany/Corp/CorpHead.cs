@@ -8,10 +8,10 @@ namespace Doany.Corp;
 public static class CorpHead
 {
     /// <summary>
-    /// ページの先読みは sutto.js がする。sutto が普通の移動にするリンク (お問い合わせと、言語の違うページ) だけは、
+    /// ページの先読みは sutto.js がする。sutto を使わないお問い合わせだけは、
     /// ブラウザの Speculation Rules で HTML を先に取っておく
     /// </summary>
-    const string SpeculationRules = """{"prefetch":[{"source":"document","where":{"selector_matches":["[data-no-sutto]","[hreflang]"]},"eagerness":"eager"}]}""";
+    const string SpeculationRules = """{"prefetch":[{"source":"document","where":{"selector_matches":["[data-no-sutto]"]},"eagerness":"eager"}]}""";
 
     public static HeadModel Of(LayoutModel m)
     {
