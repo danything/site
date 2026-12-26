@@ -3,7 +3,7 @@
 	doany.io の全ページの枠。ヘッダー (ナビ・言語と明暗の切り替え)・本文・足。
 	動きのスクリプトは site.js の 1 本 (言語の切り替えの Cookie・明暗の切り替え・トップの見分け・問い合わせの送信)。
 	ページの移動は sutto.js (danything/sutto) が本文だけを入れ替える。一部のページだけで読む CSS と JS には data-sutto を付ける。
-	お問い合わせは Turnstile のスクリプトを読むので、普通に移る (data-no-sutto)
+	お問い合わせは Turnstile のスクリプトを読むので、普通に移る (data-no-sutto)。data- の属性は null でも消えないので、属性ごと書き出す
 *@
 @{
 	var p = Model.Page;
@@ -43,7 +43,7 @@
 @foreach (var l in links)
 {
 	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
-<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)" data-no-sutto="@(l.Path == "/contact/" ? "true" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)" @(l.Path == "/contact/" ? new HtmlString("data-no-sutto") : null)>@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
 }
 @{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
 <li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
