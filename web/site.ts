@@ -152,6 +152,11 @@ const startTurnstile = () =>
 showThemes();
 watchBento();
 startTurnstile();
+// htmx は同じ id の要素を次のページへ移して残す。コメント欄が前の記事のまま動き続けないよう、id を外して作り直させる
+document.addEventListener("htmx:before:swap", () => {
+  for (const el of document.querySelectorAll("main [id]"))
+    el.removeAttribute("id");
+});
 document.addEventListener("htmx:after:settle", () => {
   showThemes();
   watchBento();
