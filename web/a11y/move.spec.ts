@@ -85,9 +85,10 @@ test("お問い合わせへ移っても、フォームの見た目が揃って�
   // 入れ替えた直後の、ボタンの幅 (contact.css) と欄の幅 (blades-forms.css)
   await page.evaluate(() =>
     document.addEventListener("sutto:load", () => {
-      const width = (s: string) =>
-        document.querySelector(s)!.getBoundingClientRect().width;
-      Object.assign(window, { widths: ["#name", ".contact-form button"].map(width) });
+      const widths = ["#name", ".contact-form button"].map(
+        (s) => document.querySelector(s)!.getBoundingClientRect().width,
+      );
+      Object.assign(window, { widths });
     }),
   );
   const widths = () =>

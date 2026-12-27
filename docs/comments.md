@@ -25,7 +25,7 @@ Turnstile は問い合わせと同じ `TURNSTILE_SECRET`・`TURNSTILE_SITE_KEY`�
 
 ## e2e
 
-`e2e/comments.spec.ts` を前の yosegaki と今のこのアプリの両方に当てる (違いは開き方・ログイン・1 ページの件数だけ)。
+`e2e/contact.spec.ts` はお問い合わせの Turnstile (今の版だけ)。`e2e/comments.spec.ts` を前の yosegaki と今のこのアプリの両方に当てる (違いは開き方・ログイン・1 ページの件数だけ)。
 
 ```sh
 docker build -t site .

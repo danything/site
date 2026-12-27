@@ -83,6 +83,8 @@ document.addEventListener("click", (event) => {
     /* 保存できない (プライベートブラウズなど) ときは、このページの間だけ効く */
   }
   showTheme(button, next);
+  /* Turnstile の枠も同じ明暗で描き直す */
+  if (widget) startTurnstile();
 });
 
 /*

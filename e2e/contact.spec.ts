@@ -85,10 +85,18 @@ test("直接開いても描き、選んだ明暗に揃える", async ({ page }) 
   await ready(page);
   expect(frames(page)).toHaveLength(1);
   expect(frames(page)[0]).toContain("/dark/");
+  // 開いたまま切り替えても揃える (OS は明るいので、次は合わせる → 暗い → 明るい の順)
+  const mode = page.locator("[data-theme-switch]");
+  await mode.click();
+  if ((await mode.getAttribute("data-mode")) !== "light") await mode.click();
+  await expect(mode).toHaveAttribute("data-mode", "light");
+  await expect.poll(() => frames(page).join()).toContain("/light/");
+  await ready(page);
 });
 
 test("断られたら知らせ、トークンを取り直して送り直せる", async ({ page }) => {
   await page.goto(`${TS_BASE}/company/`);
+  await page.evaluate(() => Object.assign(window, { mark: 1 }));
   await page.locator(contact).click();
   await ready(page);
   await fill(page);
@@ -108,6 +116,7 @@ test("断られたら知らせ、トークンを取り直して送り直せる",
   await button.click();
   await expect(page).toHaveURL(/\/contact\/thanks\/$/);
   await expect(token(page)).toHaveCount(0);
+  expect(await page.evaluate(() => "mark" in window)).toBe(true);
 });
 
 test("入力の検査はブラウザがする", async ({ page }) => {
