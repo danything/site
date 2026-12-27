@@ -2,6 +2,7 @@
 @*
 	記事のコメント欄。だれでもない人に見える一覧 (承認済みと、返信の残っている墓標。新しい順に 50 件) をここで描くので、JavaScript が無くても読める。
 	書く・返信・いいね・直す・消す・通知・管理者は comments.js が受け持ち、開いたときに見ている人の一覧 (自分の承認待ちなど) を取り直して描き直す。
+	中のフォームとリンクは comments.js のものなので、htmx に任せない (hx-boost="false")。
 	comments.js が作る部品は下の <template> を写す (形を 2 か所に持たない)。後から書く文言は data-ysg="text" の JSON
 *@
 @{
@@ -11,7 +12,7 @@
 	var roots = CommentView.Threads(list).ToList();
 }
 <section class="comments" id="comments" aria-labelledby="comments-title">
-<div id="yosegaki" data-page="@Model.ThreadKey" data-turnstile="@o.TurnstileSiteKey" data-admin="@(o.AdminEnabled ? "true" : null)" data-notify="@(o.NotifyByEmail ? "true" : null)" data-max="@o.MaxLength" data-login="@(Oidc.Prefix + "/login")">
+<div id="yosegaki" hx-boost:inherited="false" data-page="@Model.ThreadKey" data-turnstile="@o.TurnstileSiteKey" data-admin="@(o.AdminEnabled ? "true" : null)" data-notify="@(o.NotifyByEmail ? "true" : null)" data-max="@o.MaxLength" data-login="@(Oidc.Prefix + "/login")">
 <div class="ysg" lang="@Model.Page.Lang.Code()"><div class="ysg-head"><h2 class="ysg-count" id="comments-title">@t.Count(list.Count)</h2><div class="ysg-tools"><select class="ysg-select" aria-label="@t.Newest / @t.Oldest / @t.Popular" hidden><option value="newest">@t.Newest</option><option value="oldest">@t.Oldest</option><option value="popular">@t.Popular</option></select><button type="button" class="ysg-btn ysg-bell" aria-expanded="false" hidden>@t.Notifications <span class="ysg-badge"></span></button></div></div><ul class="ysg-list">@foreach (var (root, replies) in roots){@await RenderPartialAsync(BlogComment.Create(new(t, root, true, replies)))}</ul><p class="ysg-empty" hidden="@(roots.Count > 0)">@t.NoComments</p><button type="button" class="ysg-btn ysg-more" hidden>@t.LoadMore</button><noscript><p class="ysg-muted">@t.Noscript</p></noscript></div>
 <template data-ysg="comment">@await RenderPartialAsync(BlogComment.Create(new(t, null, true, [])))</template>
 <template data-ysg="editor"><form class="ysg-editor"><div class="ysg-fields"><label class="ysg-field"><span class="ysg-label">@t.Name</span><input class="ysg-input" type="text" name="name" required maxlength="50" autocomplete="nickname"></label><label class="ysg-field"><span class="ysg-label">@t.Email</span><input class="ysg-input" type="email" name="email" maxlength="254" autocomplete="email"></label><label class="ysg-field"><span class="ysg-label">@t.Website</span><input class="ysg-input" type="url" name="website" maxlength="200" autocomplete="url"></label></div><input class="ysg-hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="ysg-label ysg-text-label">@t.Placeholder</label><textarea class="ysg-textarea" maxlength="@o.MaxLength"></textarea><div class="ysg-preview ysg-body"></div><div class="ysg-turnstile"></div><div class="ysg-editor-foot"><label class="ysg-check"><input type="checkbox"> @t.NotifyReply</label><span class="ysg-spacer"></span><span class="ysg-error"></span><span class="ysg-notice"></span><button type="button" class="ysg-btn" data-act="preview">@t.Preview</button><button type="button" class="ysg-btn" data-act="cancel">@t.Cancel</button><button type="submit" class="ysg-btn ysg-btn-primary">@t.Submit</button></div></form></template>
