@@ -1,12 +1,12 @@
 @inherits RazorSlice<ContactPageModel>
 @implements IUsesLayout<Layout, LayoutModel>
 @*
-	お問い合わせ (/contact/ と /en/contact/)。送り先は POST /api/contact (Contact.cs)。Turnstile のスクリプトはこのページでだけ読む。
+	お問い合わせ (/contact/ と /en/contact/)。送り先は POST /api/contact (Contact.cs)。Turnstile は site.js がこのページでだけ読んで描く。
 	JavaScript があれば fetch で送り (site.js)、無ければ普通のフォームの送信になる。失敗したときはサーバーがこのページに
 	入力とエラーを書き戻して返す (State)。エラーの文言は data-msg-* に置き、ページの JavaScript とサーバーの両方がそこから取る
 *@
 @functions {
-	public LayoutModel LayoutModel => new(Model.Page, Model.Page.T.Contact.Title, Model.Page.T.Contact.Description, Css: ["blades-forms.css", "contact.css"], Turnstile: true);
+	public LayoutModel LayoutModel => new(Model.Page, Model.Page.T.Contact.Title, Model.Page.T.Contact.Description, Css: ["blades-forms.css", "contact.css"]);
 
 	string? Value(string field) => Model.State?.Input is not { } i ? null : field switch
 	{
@@ -43,15 +43,7 @@
 <label for="message">@c.Message <span class="muted">(@c.Required)</span></label><textarea id="message" name="message" rows="8" required maxlength="5000" aria-invalid="@(Invalid("message") ? "true" : null)" aria-describedby="@(Invalid("message") ? "message-error" : null)">@Value("message")</textarea><small id="message-error" class="field-error">@c.FieldErrors["message"]</small>
 @* ボット除け。人には見えず、読み上げにも出ない。値が入っていたらサーバーは送ったふりをして捨てる *@
 <div class="hp" aria-hidden="true"><label for="website">@c.Honeypot</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div class="cf-turnstile" data-sitekey="@Model.TurnstileSiteKey" data-language="@p.Lang.Code()" data-theme="auto"></div>
-@* 明暗を選んでいれば (ヘッダーの切り替え)、ボット対策の枠もそれに揃える。選んでいなければ auto (OS) のまま *@
-<script>
-{
-	const t = document.documentElement.dataset.theme;
-	const box = document.querySelector(".cf-turnstile");
-	if (box && (t === "light" || t === "dark")) box.dataset.theme = t;
-}
-</script>
+<div class="turnstile" data-sitekey="@Model.TurnstileSiteKey"></div>
 <noscript><p class="status">@c.Noscript <a href="mailto:@Site.Email">@Site.Email</a></p></noscript>
 <button type="submit" data-sending="@c.Sending">@c.Submit</button>
 <p><small class="muted">@c.Privacy <a href="@p.L("/privacy/")">@c.PrivacyLink</a></small></p>

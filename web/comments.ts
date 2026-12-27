@@ -126,7 +126,7 @@ declare global {
   }
 }
 
-// 裏で描いている間 (Speculation Rules の prerender) は取りに行かない。開かれてから見ている人の一覧を取る
+// 裏で描いている間 (prerender) は取りに行かない。開かれてから見ている人の一覧を取る
 const start = () => {
   const host = document.getElementById("yosegaki");
   if (host) mount(host);

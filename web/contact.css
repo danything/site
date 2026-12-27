@@ -73,7 +73,7 @@
   outline-offset: 2px;
 }
 
-.cf-turnstile {
+.turnstile {
   min-height: 65px;
   margin-bottom: var(--doa-space-5);
 }

@@ -78,10 +78,34 @@ test("言語を切り替えて、戻る", async ({ page }) => {
   expect(await kept(page)).toBe(true);
 });
 
-test("お問い合わせへは普通に移る", async ({ page }) => {
+// ボット対策の枠は、外へ出られる e2e/contact.spec.ts で見る
+test("お問い合わせへ移り、見た目が揃っている", async ({ page }) => {
   await page.goto("/company/");
   await mark(page);
+  // 入れ替えた直後の、ボタンの幅 (contact.css) と欄の幅 (blades-forms.css)
+  await page.evaluate(() =>
+    document.addEventListener("sutto:load", () => {
+      const widths = ["#name", ".contact-form button"].map(
+        (s) => document.querySelector(s)!.getBoundingClientRect().width,
+      );
+      Object.assign(window, { widths });
+    }),
+  );
+  const widths = () =>
+    page.evaluate(() =>
+      ["#name", ".contact-form button"].map(
+        (s) => document.querySelector(s)!.getBoundingClientRect().width,
+      ),
+    );
   await page.locator('.nav-links a[href="/contact/"]').click();
   await expect(page).toHaveURL(/\/contact\/$/);
-  expect(await kept(page)).toBe(false);
+  await expect(page.locator("#name")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "widths"))).toEqual(
+    await widths(),
+  );
+  expect(await kept(page)).toBe(true);
+  // 直接開いたときとも同じ
+  const moved = await widths();
+  await page.reload();
+  expect(await widths()).toEqual(moved);
 });
