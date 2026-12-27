@@ -12,7 +12,7 @@
 {
 <li><a href="@p.L(l.Path)" aria-current="@(here == l.Path ? "page" : null)">@l.Label</a></li>
 }
-<li><a href="@p.L("/blog/rss.xml")">RSS</a></li>
+<li><a href="@p.L("/blog/rss.xml")" hx-boost="false">RSS</a></li>
 </ul>
 <form class="blog-search" role="search" action="@p.L("/blog/search/")" method="get">
 <label class="visually-hidden" for="blog-q">@t.SearchLabel</label>

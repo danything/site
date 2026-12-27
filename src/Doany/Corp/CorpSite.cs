@@ -134,7 +134,7 @@ public sealed partial class CorpSite
         var search = req.QueryString.Value is { Length: > 1 } q ? q : "";
 
         // トップは言語で振り分ける。答えは Cookie と Accept-Language で変わるので Vary を付ける
-        // (Referer は付けない。HTML は都度検証させているので、共有のキャッシュが同じサイトから来た人の答えを使い回すことは無い)
+        // (Referer は付けない。HTML は共有のキャッシュに持たせない (private) ので、ほかの人の答えを使い回すことは無い)
         if (path == "/")
         {
             if (Langs.ShouldRedirectToEnglish(req))

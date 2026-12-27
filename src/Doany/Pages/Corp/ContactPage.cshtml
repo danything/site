@@ -32,8 +32,8 @@
 }
 <h1>@c.Title</h1>
 <p class="lead">@c.Lead</p>
-<p class="body">@c.EmailAlt <a href="mailto:@Site.Email">@Site.Email</a></p>
-<form class="contact-form" method="post" action="/api/contact" data-contact data-thanks="@p.L("/contact/thanks/")">
+<p class="body">@c.EmailAlt <a href="mailto:@Site.Email" hx-boost="false">@Site.Email</a></p>
+<form class="contact-form" method="post" action="/api/contact" hx-boost="false" data-contact data-thanks="@p.L("/contact/thanks/")">
 <div class="status" data-contact-status role="alert" tabindex="-1" hidden="@(state is null)" data-msg-invalid="@c.Errors["invalid"]" data-msg-turnstile="@c.Errors["turnstile"]" data-msg-rate_limited="@c.Errors["rate_limited"]" data-msg-too_large="@c.Errors["too_large"]" data-msg-unsupported="@c.Errors["unsupported"]" data-msg-unavailable="@c.Errors["unavailable"]" data-msg-send_failed="@c.Errors["send_failed"]" data-msg-network="@c.Errors["network"]">@message</div>
 <input type="hidden" name="lang" value="@p.Lang.Code()">
 @foreach (var f in fields)
@@ -44,7 +44,7 @@
 @* ボット除け。人には見えず、読み上げにも出ない。値が入っていたらサーバーは送ったふりをして捨てる *@
 <div class="hp" aria-hidden="true"><label for="website">@c.Honeypot</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <div class="turnstile" data-sitekey="@Model.TurnstileSiteKey"></div>
-<noscript><p class="status">@c.Noscript <a href="mailto:@Site.Email">@Site.Email</a></p></noscript>
+<noscript><p class="status">@c.Noscript <a href="mailto:@Site.Email" hx-boost="false">@Site.Email</a></p></noscript>
 <button type="submit" data-sending="@c.Sending">@c.Submit</button>
 <p><small class="muted">@c.Privacy <a href="@p.L("/privacy/")">@c.PrivacyLink</a></small></p>
 </form>

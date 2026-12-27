@@ -368,7 +368,7 @@ public sealed partial class AppTests
         using var res = await Get(http, "/");
         Assert.AreEqual(HttpStatusCode.OK, res.StatusCode);
         Assert.AreEqual("text/html", res.Content.Headers.ContentType!.MediaType);
-        Assert.AreEqual("public, max-age=0, must-revalidate", res.Headers.NonValidated["Cache-Control"].ToString());
+        Assert.AreEqual("private, max-age=30", res.Headers.NonValidated["Cache-Control"].ToString());
         Assert.AreEqual("nosniff", res.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Contains("<html lang=\"ja\"", await Text(res));
         using var en = await Get(http, "/en/");
@@ -432,6 +432,19 @@ public sealed partial class AppTests
         using var api = await Get(http, "/api/nope");
         Assert.AreEqual(HttpStatusCode.NotFound, api.StatusCode);
         Assert.AreEqual("""{"ok":false,"error":"not_found"}""", await Text(api));
+    }
+
+    [TestMethod]
+    public async Task 開いたままのページのJSが古ければ開き直させる()
+    {
+        using var http = await Start();
+        var page = await (await Get(http, "/company/")).Content.ReadAsStringAsync(TestContext.CancellationToken);
+        var version = System.Text.RegularExpressions.Regex.Match(page, "HX-Version&quot;:&quot;([^&]+)|HX-Version\":\"([^\"]+)").Groups.Values.Last(g => g.Success).Value;
+        using var same = await Get(http, "/works/", ("HX-Request", "true"), ("HX-Version", version));
+        Assert.IsFalse(same.Headers.Contains("HX-Redirect"));
+        using var old = await Get(http, "/blog/search/?q=a", ("HX-Request", "true"), ("HX-Version", "old"));
+        Assert.AreEqual("/blog/search/?q=a", old.Headers.GetValues("HX-Redirect").Single());
+        Assert.IsTrue(old.Headers.CacheControl!.NoStore);
     }
 
     [TestMethod]

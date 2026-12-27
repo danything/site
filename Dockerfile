@@ -17,11 +17,13 @@ WORKDIR /web
 # renovate: datasource=npm depName=@sveti/blades
 ARG BLADES_VERSION=3.1.6
 ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
-# ページの移動 (danything/sutto)
-# renovate: datasource=github-releases depName=danything/sutto
-ARG SUTTO_VERSION=v1.6.0
-ADD --chmod=644 https://github.com/danything/sutto/releases/download/${SUTTO_VERSION}/sutto.js /out/assets/
+# ページの移動 (本体と、head を合わせる・先読みの拡張を 1 つにまとめる)
+# renovate: datasource=npm depName=htmx.org
+ARG HTMX_VERSION=4.0.2
+ADD https://registry.npmjs.org/htmx.org/-/htmx.org-${HTMX_VERSION}.tgz /tmp/htmx.tgz
 COPY web/ ./
+RUN mkdir -p /tmp/htmx /out/assets /out/licenses/htmx && tar xzf /tmp/htmx.tgz -C /tmp/htmx && cd /tmp/htmx/package \
+ && cp LICENSE /out/licenses/htmx/ && cd dist && awk 1 htmx.min.js ext/hx-head.min.js ext/hx-preload.min.js > /out/assets/htmx.js
 RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
  && cat variables.css layout/document.css content/typography.css content/link.css content/button.css content/misc.css utilities.css > /web/blades.css \
  && cp forms/basics.css /web/blades-forms.css \

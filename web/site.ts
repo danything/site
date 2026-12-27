@@ -1,6 +1,6 @@
 /*
  * 全ページで読む 1 本のスクリプト。動きは CSS だけで、ここは次の 5 つだけ。どれも data 属性のある要素があるときだけ動く
- * (ページの移動は sutto.js が本文だけを入れ替えるので、入れ替えた後 (sutto:load) にも合わせ直す)
+ * (ページの移動は htmx が変わる所だけを入れ替えるので、入れ替えた後 (htmx:after:settle) にも合わせ直す)
  * - 言語の切り替え ([data-lang-switch]): 選んだ言語を Cookie の lang に置く (1 年)。トップ (/) を開いたときに
  *   サーバーが Accept-Language より先にこれを見る (Shared/Lang.cs)。言語の設定のほかには使わない
  * - 明暗の切り替え ([data-theme-switch]): 押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る。
@@ -152,7 +152,7 @@ const startTurnstile = () =>
 showThemes();
 watchBento();
 startTurnstile();
-document.addEventListener("sutto:load", () => {
+document.addEventListener("htmx:after:settle", () => {
   showThemes();
   watchBento();
   showEmails();
@@ -213,10 +213,7 @@ document.addEventListener("submit", async (event) => {
       fields?: string[];
     };
     if (res.ok && data.ok) {
-      const url = form.dataset.thanks ?? "/";
-      const go = new CustomEvent("sutto:go", { cancelable: true, detail: url });
-      /* sutto が無ければ、普通に移る */
-      if (document.dispatchEvent(go)) location.assign(url);
+      location.assign(form.dataset.thanks ?? "/");
       return;
     }
     showError(data.error ?? "unavailable", data.fields);

@@ -73,6 +73,13 @@ public static class App
                     await ctx.Response.WriteAsync("ok\n");
                     return;
                 }
+                // 開いたままのページの JS が古ければ、ブラウザで開き直させる (// で始まるパスは外のサイトを指すので 1 つにする)
+                if (ctx.Request.Headers["HX-Request"] == "true" && ctx.Request.Headers["HX-Version"] != assets.Version)
+                {
+                    ctx.Response.Headers.CacheControl = "no-store";
+                    ctx.Response.Headers["HX-Redirect"] = "/" + ctx.Request.Path.ToUriComponent().TrimStart('/') + ctx.Request.QueryString.ToUriComponent();
+                    return;
+                }
                 // b.doany.io (旧ブログ) と yk.doany.io (旧コメントサーバー) は転送だけ。doany.io はコメント・ブログ (と旧ブログのパス) を先に見て、ほかは corp
                 var host = ctx.Request.Host.Host;
                 if (host.Equals(Legacy.OldHost, StringComparison.OrdinalIgnoreCase)) await blog.HandleOld(ctx);

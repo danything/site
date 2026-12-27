@@ -134,8 +134,6 @@ const start = () => {
 if (document.prerendering)
   document.addEventListener("prerenderingchange", start, { once: true });
 else start();
-// sutto.js が別の記事に入れ替えた後。戻る・進むで戻したものは、動いたまま残っている
-document.addEventListener("sutto:load", (e) => {
-  if (!(e as CustomEvent<{ restored: boolean }>).detail.restored) start();
-});
+// htmx が別の記事に入れ替えた後 (戻る・進むでも本文は新しい)
+document.addEventListener("htmx:after:settle", start);
 export {};
