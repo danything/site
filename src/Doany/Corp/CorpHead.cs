@@ -7,19 +7,13 @@ namespace Doany.Corp;
 /// <summary>doany.io の &lt;head&gt; (Pages/Head.cshtml に渡すもの)</summary>
 public static class CorpHead
 {
-    /// <summary>
-    /// ページの先読みは sutto.js がする。sutto を使わないお問い合わせだけは、
-    /// ブラウザの Speculation Rules で HTML を先に取っておく
-    /// </summary>
-    const string SpeculationRules = """{"prefetch":[{"source":"document","where":{"selector_matches":["[data-no-sutto]"]},"eagerness":"eager"}]}""";
-
     public static HeadModel Of(LayoutModel m)
     {
         var p = m.Page;
         var title = m.Title is { } t ? $"{t} | {Site.Name}" : $"{Site.Name} | {p.T.Home.Title}";
         var h = m.Head;
         return new(p.Lang, Site.Origin, p.Path, Site.Name, title, m.Description ?? p.T.SiteDescription, m.NoIndex,
-            h?.OgImage ?? Site.OgImage, SpeculationRules, h?.JsonLd ?? (p.BasePath == "/" ? JsonLd(p) : null), h?.Langs, h?.OgType ?? "website", h?.Feed);
+            h?.OgImage ?? Site.OgImage, h?.JsonLd ?? (p.BasePath == "/" ? JsonLd(p) : null), h?.Langs, h?.OgType ?? "website", h?.Feed);
     }
 
     /// <summary>検索エンジン向けの事業者の情報 (トップだけ)。JSON.stringify と同じく日本語はそのまま書く</summary>

@@ -1,7 +1,7 @@
-// Cloudflare Turnstile。#yosegaki の data-turnstile に site key があるときだけ、投稿欄に触れたら読む。
-// execute モードで、送信のたびにトークンを取り、見た目は必要なときだけ出す。
+// Cloudflare Turnstile。お問い合わせ (site.ts) と、#yosegaki の data-turnstile に site key があるときのコメント欄で使う。
+// コメント欄は投稿欄に触れたら読み、execute モードで、送信のたびにトークンを取り、見た目は必要なときだけ出す。
 
-interface TurnstileApi {
+export interface TurnstileApi {
   render(el: Element, opts: Record<string, unknown>): string;
   execute(id: string): void;
   reset(id: string): void;
@@ -9,29 +9,33 @@ interface TurnstileApi {
   getResponse(id: string): string | undefined;
 }
 
-// お問い合わせ (site.ts) も window.turnstile を使う。型がぶつからないよう、ここでは自前の形で見る
+// 読むのは 1 回だけ。site.js と comments.js は別のファイルなので、読んでいる途中のものも window に置いて分け合う
 const w = window as unknown as {
   turnstile?: TurnstileApi;
-  __yosegakiTurnstile?: () => void;
+  __turnstile?: Promise<TurnstileApi>;
+  __turnstileReady?: () => void;
 };
-
-let loading: Promise<TurnstileApi> | null = null;
 
 export function loadTurnstile(): Promise<TurnstileApi> {
   if (w.turnstile) return Promise.resolve(w.turnstile);
-  loading ??= new Promise((resolve, reject) => {
-    w.__yosegakiTurnstile = () => {
+  w.__turnstile ??= new Promise((resolve, reject) => {
+    w.__turnstileReady = () => {
       if (w.turnstile) resolve(w.turnstile);
       else reject(new Error("turnstile missing"));
     };
     const s = document.createElement("script");
     s.src =
-      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__yosegakiTurnstile";
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__turnstileReady";
     s.async = true;
-    s.onerror = () => reject(new Error("turnstile load failed"));
+    s.onerror = () => {
+      // 次に要るときに読み直す
+      w.__turnstile = undefined;
+      s.remove();
+      reject(new Error("turnstile load failed"));
+    };
     document.head.appendChild(s);
   });
-  return loading;
+  return w.__turnstile;
 }
 
 export class Challenge {

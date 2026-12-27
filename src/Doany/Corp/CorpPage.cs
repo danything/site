@@ -24,10 +24,9 @@ public sealed record CorpPage(Lang Lang, string Path, Assets Assets)
 /// <param name="Title">ページの題。無ければ (トップ) サイト名と一言</param>
 /// <param name="NoIndex">検索に出さないページ (送信完了・検索・下書き)</param>
 /// <param name="Css">このページで足して読む CSS (assets/ の下の名前)</param>
-/// <param name="Turnstile">Turnstile のスクリプトを読む (お問い合わせのページだけ)</param>
 /// <param name="Head">ブログが &lt;head&gt; に足すもの (OG 画像・記事の印・JSON-LD・ある言語・RSS)</param>
 /// <param name="Scripts">このページで足して読むスクリプト (assets/ の下の名前。type="module")</param>
-public sealed record LayoutModel(CorpPage Page, string? Title = null, string? Description = null, bool NoIndex = false, string[]? Css = null, bool Turnstile = false,
+public sealed record LayoutModel(CorpPage Page, string? Title = null, string? Description = null, bool NoIndex = false, string[]? Css = null,
     HeadExtra? Head = null, string[]? Scripts = null);
 
 /// <summary>&lt;head&gt; に足すもの。Langs はこのページがある言語 (無ければ全部。言語の切り替えも、無い言語ではその言語のブログのトップへ)</summary>

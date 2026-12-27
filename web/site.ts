@@ -6,16 +6,12 @@
  * - 明暗の切り替え ([data-theme-switch]): 押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る。
  *   選んだものは localStorage の theme に置き、<html data-theme> で CSS に効かせる (描く前に戻すのは Head.cshtml)
  * - トップ (.bento): ソフトウェアで描いている端末を見分けて <html data-lite> を付け、動き続ける飾りを止める
- * - 問い合わせ (form[data-contact]): fetch で送る (JavaScript が無ければ普通のフォームの送信になる)。このページへは普通に移る
+ * - 問い合わせ (form[data-contact]): fetch で送る (JavaScript が無ければ普通のフォームの送信になる)。
+ *   ボット対策 (Turnstile) は、このページを開いたときに読んで描き、離れたら片付ける
  * - メールアドレス: Cloudflare が隠して返したものを、入れ替えた後に戻す
  */
 /// <reference lib="dom" />
-
-declare global {
-  interface Window {
-    turnstile?: { reset(): void };
-  }
-}
+import { loadTurnstile, type TurnstileApi } from "./comments/turnstile";
 
 /* 押された要素か、それを囲む要素のうち selector に合うもの */
 const pressed = (event: Event, selector: string) =>
@@ -131,26 +127,51 @@ const showEmails = () => {
     el.replaceWith(decode(el.dataset.cfemail ?? ""));
 };
 
+/* お問い合わせの Turnstile。戻ったときも枠の中身 (iframe) は動かなくなっているので、毎回描き直す */
+let widget: { api: TurnstileApi; id: string } | undefined;
+const showTurnstile = async () => {
+  widget?.api.remove(widget.id);
+  widget = undefined;
+  const box = document.querySelector<HTMLElement>("[data-turnstile]");
+  if (!box) return;
+  const api = await loadTurnstile();
+  /* 読んでいる間に離れたか、先に描いていた */
+  if (!box.isConnected || widget) return;
+  const id = api.render(box, {
+    sitekey: box.dataset.turnstile,
+    language: document.documentElement.lang,
+    theme: currentTheme(),
+  });
+  widget = { api, id };
+};
+const startTurnstile = () =>
+  showTurnstile().catch((e) => console.warn("[contact] turnstile", e));
+
 showThemes();
 watchBento();
+startTurnstile();
 document.addEventListener("sutto:load", () => {
   showThemes();
   watchBento();
   showEmails();
+  startTurnstile();
 });
 
 /*
  * 入力の検査はブラウザ (required・maxlength・type="email") に任せ、サーバーの結果だけを表示する。
  * 応答は Contact.cs の { ok } か { ok: false, error, fields }
  */
-const form = document.querySelector<HTMLFormElement>("form[data-contact]");
-if (form) {
-  const fields = ["name", "email", "company", "message"];
+document.addEventListener("submit", async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement && form.matches("[data-contact]")))
+    return;
+  event.preventDefault();
   const status = form.querySelector<HTMLElement>("[data-contact-status]")!;
   const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  if (button.disabled) return;
 
   const showError = (code: string, invalid: string[] = []) => {
-    for (const name of fields) {
+    for (const name of ["name", "email", "company", "message"]) {
       const el = form.elements.namedItem(name);
       if (!(
         el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
@@ -172,39 +193,37 @@ if (form) {
     status.focus();
   };
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (button.disabled) return;
-    const label = button.textContent;
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
-    button.textContent = button.dataset.sending ?? label;
-    try {
-      const res = await fetch(form.action, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: new URLSearchParams(
-          new FormData(form) as unknown as Record<string, string>,
-        ),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        fields?: string[];
-      };
-      if (res.ok && data.ok) {
-        location.assign(form.dataset.thanks ?? "/");
-        return;
-      }
-      showError(data.error ?? "unavailable", data.fields);
-    } catch {
-      showError("network");
+  const label = button.textContent;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.textContent = button.dataset.sending ?? label;
+  try {
+    const res = await fetch(form.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new URLSearchParams(
+        new FormData(form) as unknown as Record<string, string>,
+      ),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      fields?: string[];
+    };
+    if (res.ok && data.ok) {
+      const url = form.dataset.thanks ?? "/";
+      const go = new CustomEvent("sutto:go", { cancelable: true, detail: url });
+      /* sutto が無ければ、普通に移る */
+      if (document.dispatchEvent(go)) location.assign(url);
+      return;
     }
-    /* トークンは 1 回しか使えないので、送り直せるように取り直す */
-    window.turnstile?.reset();
-    button.disabled = false;
-    button.removeAttribute("aria-busy");
-    button.textContent = label;
-  });
-}
-export {};
+    showError(data.error ?? "unavailable", data.fields);
+  } catch {
+    showError("network");
+  }
+  button.disabled = false;
+  button.removeAttribute("aria-busy");
+  button.textContent = label;
+  /* トークンは 1 回しか使えないので、送り直せるように取り直す */
+  if (form.isConnected) widget?.api.reset(widget.id);
+});
