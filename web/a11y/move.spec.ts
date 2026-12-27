@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// ページの移動 (sutto.js) を、本物のページで確かめる。入れ替えたページで、足した JS (blog.ts・comments.ts・site.ts) も動くこと
+// ページの移動 (htmx) を、本物のページで確かめる。入れ替えたページで、足した JS (blog.ts・comments.ts・site.ts) も動くこと
 
 // 英語が先の設定だと、/ は /en/ へ送られる
 test.use({ locale: "ja-JP" });
@@ -75,7 +75,6 @@ test("言語を切り替えて、戻る", async ({ page }) => {
   await page.goBack();
   await expect(html).toHaveAttribute("lang", "ja");
   await expect(works).toHaveAttribute("href", "/works/");
-  expect(await kept(page)).toBe(true);
 });
 
 // ボット対策の枠は、外へ出られる e2e/contact.spec.ts で見る
@@ -84,7 +83,7 @@ test("お問い合わせへ移り、見た目が揃っている", async ({ page 
   await mark(page);
   // 入れ替えた直後の、ボタンの幅 (contact.css) と欄の幅 (blades-forms.css)
   await page.evaluate(() =>
-    document.addEventListener("sutto:load", () => {
+    document.addEventListener("htmx:after:settle", () => {
       const widths = ["#name", ".contact-form button"].map(
         (s) => document.querySelector(s)!.getBoundingClientRect().width,
       );

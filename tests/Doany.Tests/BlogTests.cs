@@ -115,7 +115,7 @@ public sealed partial class AppTests
         Assert.AreEqual(HttpStatusCode.NotFound, old.StatusCode);
         var oldHtml = await Text(old);
         Assert.Contains("href=\"https://doany.io/assets/", oldHtml);
-        Assert.Contains("href=\"#main\"", oldHtml);
+        Assert.Contains("href=\"#main-404\"", oldHtml);
         Assert.DoesNotContain("<script", oldHtml);
         Assert.Contains("<script", await Text(missing));
         Assert.Contains("href=\"/en/\" hreflang=\"en\"", await Text(missing));

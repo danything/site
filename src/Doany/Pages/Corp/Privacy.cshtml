@@ -14,4 +14,4 @@
 	var s = pr.Sections[i];
 <section aria-labelledby="policy-@(i + 1)"><h2 id="policy-@(i + 1)">@(i + 1). @s.Title</h2>@foreach (var para in s.Body){<p class="body">@para</p>}@if (s.Items.Length > 0){<ul class="body">@foreach (var item in s.Items){<li>@item</li>}</ul>}@foreach (var l in s.Links){<p class="body"><a href="@l.Url">@l.Label</a></p>}</section>
 }
-<section aria-labelledby="policy-contact"><h2 id="policy-contact">@pr.ContactTitle</h2><p class="body">@pr.ContactBody<br><a href="mailto:@Site.Email">@Site.Email</a></p></section></article>
+<section aria-labelledby="policy-contact"><h2 id="policy-contact">@pr.ContactTitle</h2><p class="body">@pr.ContactBody<br><a href="mailto:@Site.Email" hx-boost="false">@Site.Email</a></p></section></article>

@@ -4,7 +4,7 @@
  * - URL のコピー (.copy-url): 押せるようにする (クリップボードがあるときだけ見せる)
  * - 目次 (.toc): 読んでいる節に aria-current を付ける
  * - 画像の拡大 (img[data-zoom]): <dialog> で開く。開閉は CSS (透明度)
- * sutto.js が本文を入れ替えた後 (sutto:load) は、新しい本文に付け直す。戻る・進むで戻した本文には付いたまま残っている
+ * htmx が本文を入れ替えた後 (htmx:after:settle) は、新しい本文に付け直す (戻る・進むでも本文は新しい)
  */
 /// <reference lib="dom" />
 
@@ -137,8 +137,6 @@ const start = () => {
   }
 };
 start();
-document.addEventListener("sutto:load", (e) => {
-  if (!(e as CustomEvent<{ restored: boolean }>).detail.restored) start();
-});
+document.addEventListener("htmx:after:settle", start);
 
 export {};

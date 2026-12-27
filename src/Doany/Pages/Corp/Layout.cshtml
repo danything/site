@@ -2,12 +2,16 @@
 @*
 	doany.io の全ページの枠。ヘッダー (ナビ・言語と明暗の切り替え)・本文・足。
 	動きのスクリプトは site.js の 1 本 (言語の切り替えの Cookie・明暗の切り替え・トップの見分け・問い合わせの送信)。
-	ページの移動は sutto.js (danything/sutto) が本文だけを入れ替える。一部のページだけで読む CSS と JS には data-sutto を付ける。
+	ページの移動は htmx が変わる所だけを入れ替える (設定は <meta> と <body>)。.ahead のリンクは見えたら先読みする (合図は site.css の動き)。
+	続けて押したら最後のものへ移る (replace は、先読みの途中のリンクで前の画面に戻る。htmx #4248)。
+	言語をまたぐリンク・メール・RSS・JS で送るフォームは hx-boost="false" で、htmx に任せない
 *@
 @{
 	var p = Model.Page;
 	var t = p.T;
 	var current = p.BasePath;
+	// ページごとに変え、移ったら本文を作り直させる (前のページで付けた動きを残さない)
+	var main = "main" + p.Path.TrimEnd('/').Replace('/', '-');
 	var other = p.Lang == Lang.En ? Lang.Ja : Lang.En;
 	(string Path, string Label)[] links =
 	[
@@ -17,32 +21,34 @@
 		("/contact/", t.Nav.Contact),
 	];
 }
-<!DOCTYPE html><html lang="@p.Lang.Code()" data-sutto-transition><head>
+<!DOCTYPE html><html lang="@p.Lang.Code()"><head>
 @await RenderPartialAsync(Doany.Pages.Head.Create(CorpHead.Of(Model)))
 <link rel="stylesheet" href="@p.Asset("blades.css")"><link rel="stylesheet" href="@p.Asset("site.css")">
 @foreach (var css in Model.Css ?? [])
 {
-<link rel="stylesheet" href="@p.Asset(css)" data-sutto="@css">
+<link rel="stylesheet" href="@p.Asset(css)">
 }
-<script type="module" src="@p.Asset("sutto.js")"></script><script type="module" src="@p.Asset("site.js")"></script>
+<meta name="htmx-config" content='{"extensions":"hx-head,preload","defaultTimeout":10000,"transitions":true}'><script src="@p.Asset("htmx.js")" defer></script><script type="module" src="@p.Asset("site.js")"></script>
 @foreach (var js in Model.Scripts ?? [])
 {
-<script type="module" src="@p.Asset(js)" data-sutto="@js"></script>
+<script type="module" src="@p.Asset(js)"></script>
 }
 </head>
-<body>
-<a class="skip" href="#main">@t.SkipToContent</a>
+<body hx-boost:inherited="swap:innerMorph" hx-sync:inherited="body:queue last" hx-disable:inherited="findAll button" hx-indicator:inherited="body" hx-preload:inherited="animationstart timeout:300s, mouseenter, touchstart, focus" hx-config:inherited='{"headers":{"HX-Version":"@p.Assets.Version"}}'>
+@* 移った先の題を読み上げに伝える *@
+<p class="page-title" role="status">@(Model.Title ?? Site.Name)</p>
+<a class="skip" href="#@main">@t.SkipToContent</a>
 <header class="site-header"><nav class="bar wrap" aria-label="@t.Nav.Label">
 <a class="brand" href="@p.L("/")" aria-current="@(current == "/" ? "page" : null)">@Site.Name</a>
 <ul class="nav-links">
 @foreach (var l in links)
 {
 	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
-<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link ahead unreduce-motion" href="@p.L(l.Path)" hx-boost="@(l.Path.Contains('#') ? "swap:innerMorph transition:false" : null)" data-label="@l.Label" aria-current="@(here ? "page" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
 }
 @{ var inBlog = current.StartsWith(Site.Blog, StringComparison.Ordinal); }
-<li><a class="nav-link" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
-<li><a class="nav-link" href="@(Model.Head?.Langs is { } langs && !langs.Contains(other) ? Langs.LocaleUrl(Site.Blog, other) : Langs.LocaleUrl(current == "/404/" ? "/" : current, other))" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
+<li><a class="nav-link ahead unreduce-motion" href="@p.L(Site.Blog)" data-label="@t.Nav.Blog" aria-current="@(inBlog ? "page" : null)">@t.Nav.Blog@if (inBlog){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+<li><a class="nav-link" href="@(Model.Head?.Langs is { } langs && !langs.Contains(other) ? Langs.LocaleUrl(Site.Blog, other) : Langs.LocaleUrl(current == "/404/" ? "/" : current, other))" hreflang="@other.Code()" lang="@other.Code()" hx-boost="false" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
 @*
 	明暗の切り替え。押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る (site.js)。
 	初めは OS に合わせるで描いておく。アイコンは Lucide (ISC) の sun-moon・sun・moon
@@ -54,12 +60,12 @@
 </button></li>
 </ul>
 </nav></header>
-<main id="main" class="wrap">
+<main id="@main" class="wrap">
 @await RenderBodyAsync()
 </main>
 <footer class="site-footer wrap">
 <ul aria-label="@t.Footer.Social">
-<li><a href="mailto:@Site.Email">@Site.Email</a></li>
+<li><a href="mailto:@Site.Email" hx-boost="false">@Site.Email</a></li>
 <li><a href="@p.L(Site.Blog)">@t.Footer.Blog</a></li>
 <li><a href="@Site.GitHubOrg.Url">GitHub (@Site.GitHubOrg.Name)</a></li>
 @foreach (var s in Site.Social)

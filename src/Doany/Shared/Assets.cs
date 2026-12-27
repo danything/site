@@ -20,7 +20,7 @@ public sealed class Served(byte[] body, string contentType, string cacheControl)
     public byte[] Body => body;
     public string ContentType => contentType;
 
-    public static Served Html(string html, string cacheControl = Cache.Revalidate) =>
+    public static Served Html(string html, string cacheControl = Cache.Page) =>
         new(Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", cacheControl);
 
     /// <summary>返す。HEAD なら長さだけ。Vary は Accept-Encoding (/ は言語でも変わるので呼ぶ側が足す)</summary>
@@ -76,8 +76,10 @@ public static class Cache
     public const string Immutable = "public, max-age=31536000, immutable";
     /// <summary>名前の決まった画像 (/static/。og.png やアイコンは外から URL で指される)</summary>
     public const string Week = "public, max-age=604800";
-    /// <summary>ページなど。都度検証させる</summary>
+    /// <summary>サイトマップ・RSS など。都度検証させる</summary>
     public const string Revalidate = "public, max-age=0, must-revalidate";
+    /// <summary>ページ。戻るときにすぐ出せるよう、ブラウザにだけ 30 秒持たせる</summary>
+    public const string Page = "private, max-age=30";
 }
 
 /// <summary>
@@ -124,6 +126,9 @@ public sealed partial class Assets
         urls[name] = url;
         byPath[url] = new(bytes, TypeOf(name), Cache.Immutable);
     }
+
+    /// <summary>JS の版。開いたままのページの JS が古いと、htmx の入れ替えで済ませずに開き直させる (App.cs)</summary>
+    public string Version => field ??= Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', urls.Values.Where(u => u.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal)))))[..8];
 
     public bool TryGet(string path, out Served served) => byPath.TryGetValue(path, out served!);
 

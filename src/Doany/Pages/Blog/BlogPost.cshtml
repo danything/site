@@ -67,7 +67,7 @@ else
 }
 @if (post.Lang == Lang.En)
 {
-<p class="notice">@t.Translated <a href="@Langs.LocaleUrl(Langs.StripLang(post.Path), Lang.Ja)" hreflang="ja" lang="ja">@t.ReadOriginal</a>@if (Model.Outdated){<br>@t.Outdated}</p>
+<p class="notice">@t.Translated <a href="@Langs.LocaleUrl(Langs.StripLang(post.Path), Lang.Ja)" hreflang="ja" lang="ja" hx-boost="false">@t.ReadOriginal</a>@if (Model.Outdated){<br>@t.Outdated}</p>
 }
 </header>
 <div class="post-body">

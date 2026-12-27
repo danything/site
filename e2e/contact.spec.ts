@@ -1,4 +1,4 @@
-// お問い合わせのボット対策 (Turnstile)。Cloudflare のテスト用の鍵 (常に通る) を入れたサーバーで、sutto で移りながら確かめる。
+// お問い合わせのボット対策 (Turnstile)。Cloudflare のテスト用の鍵 (常に通る) を入れたサーバーで、htmx で移りながら確かめる。
 // 送り先は設定していないので、送信はサーバーが 503 で断る
 import { type Page, expect, test } from "@playwright/test";
 
@@ -55,10 +55,9 @@ test("開いたときに読み、行き来しても 1 つだけ描く", async ({
   await expect(page).toHaveURL(/\/company\/$/);
   await expect.poll(() => frames(page).length).toBe(0);
 
-  // 戻ると入力は残り、枠は描き直す
+  // 戻ると枠は描き直す
   await page.goBack();
   await ready(page);
-  await expect(page.locator("#name")).toHaveValue("たろう");
   await page.goBack();
   await page.goForward();
   await ready(page);
@@ -70,13 +69,15 @@ test("開いたときに読み、行き来しても 1 つだけ描く", async ({
   await ready(page);
   await expect(page.locator("#name")).toHaveValue("");
 
+  expect(scripts).toBe(1);
+  expect(await page.evaluate(() => "mark" in window)).toBe(true);
+
+  // 言語の切り替えは普通に移る
   await page.locator("[data-lang-switch]").click();
   await expect(page).toHaveURL(/\/en\/contact\/$/);
   await ready(page);
   expect(frames(page)).toHaveLength(1);
   expect(frames(page)[0]).toMatch(/en/);
-  expect(scripts).toBe(1);
-  expect(await page.evaluate(() => "mark" in window)).toBe(true);
 });
 
 test("直接開いても描き、選んだ明暗に揃える", async ({ page }) => {
@@ -116,7 +117,6 @@ test("断られたら知らせ、トークンを取り直して送り直せる",
   await button.click();
   await expect(page).toHaveURL(/\/contact\/thanks\/$/);
   await expect(token(page)).toHaveCount(0);
-  expect(await page.evaluate(() => "mark" in window)).toBe(true);
 });
 
 test("入力の検査はブラウザがする", async ({ page }) => {
