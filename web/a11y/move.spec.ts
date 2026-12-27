@@ -32,10 +32,12 @@ test("トップからブログの記事へ移り、戻る・進む", async ({ pa
   await expect(page.locator(".ysg-editor")).toHaveCount(1);
   await expect(copy).toHaveCount(await code.count());
 
-  // 別の記事から戻っても、付けたものは 1 つずつ
+  // 別の記事から戻っても、付けたものは 1 つずつ。前の記事のコメント欄は使い回さない
+  const comments = await page.locator("#yosegaki").elementHandle();
   await page.locator(".neighbors a").first().click();
   await expect(page).not.toHaveURL(/dotnet-aot-sqlite/);
   await expect(page.locator(".ysg-editor")).toHaveCount(1);
+  expect(await comments?.evaluate((el) => el.isConnected)).toBe(false);
   await page.goBack();
   await expect(page).toHaveURL(/\/blog\/dotnet-aot-sqlite\/$/);
   await expect(copy).toHaveCount(await code.count());
