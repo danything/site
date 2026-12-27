@@ -43,7 +43,7 @@
 <label for="message">@c.Message <span class="muted">(@c.Required)</span></label><textarea id="message" name="message" rows="8" required maxlength="5000" aria-invalid="@(Invalid("message") ? "true" : null)" aria-describedby="@(Invalid("message") ? "message-error" : null)">@Value("message")</textarea><small id="message-error" class="field-error">@c.FieldErrors["message"]</small>
 @* ボット除け。人には見えず、読み上げにも出ない。値が入っていたらサーバーは送ったふりをして捨てる *@
 <div class="hp" aria-hidden="true"><label for="website">@c.Honeypot</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div class="turnstile" data-turnstile="@Model.TurnstileSiteKey"></div>
+<div class="turnstile" data-sitekey="@Model.TurnstileSiteKey"></div>
 <noscript><p class="status">@c.Noscript <a href="mailto:@Site.Email">@Site.Email</a></p></noscript>
 <button type="submit" data-sending="@c.Sending">@c.Submit</button>
 <p><small class="muted">@c.Privacy <a href="@p.L("/privacy/")">@c.PrivacyLink</a></small></p>

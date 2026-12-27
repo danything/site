@@ -79,7 +79,7 @@ test("言語を切り替えて、戻る", async ({ page }) => {
 });
 
 // ボット対策の枠は、外へ出られる e2e/contact.spec.ts で見る
-test("お問い合わせへ移っても、フォームの見た目が揃っている", async ({ page }) => {
+test("お問い合わせへ移り、見た目が揃っている", async ({ page }) => {
   await page.goto("/company/");
   await mark(page);
   // 入れ替えた直後の、ボタンの幅 (contact.css) と欄の幅 (blades-forms.css)

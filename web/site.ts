@@ -63,6 +63,8 @@ document.addEventListener("click", (event) => {
   const apply = () => {
     if (next === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = next;
+    /* Turnstile の枠も同じ明暗で描き直す */
+    if (widget) startTurnstile();
   };
   /*
    * 画面全体を前の色から次の色へ透明度だけで移す (動きは site.css の「明暗」)。動きを減らす設定と data-lite、
@@ -83,8 +85,6 @@ document.addEventListener("click", (event) => {
     /* 保存できない (プライベートブラウズなど) ときは、このページの間だけ効く */
   }
   showTheme(button, next);
-  /* Turnstile の枠も同じ明暗で描き直す */
-  if (widget) startTurnstile();
 });
 
 /*
@@ -134,13 +134,13 @@ let widget: { api: TurnstileApi; id: string } | undefined;
 const showTurnstile = async () => {
   widget?.api.remove(widget.id);
   widget = undefined;
-  const box = document.querySelector<HTMLElement>("[data-turnstile]");
+  const box = document.querySelector<HTMLElement>(".turnstile");
   if (!box) return;
   const api = await loadTurnstile();
   /* 読んでいる間に離れたか、先に描いていた */
   if (!box.isConnected || widget) return;
   const id = api.render(box, {
-    sitekey: box.dataset.turnstile,
+    sitekey: box.dataset.sitekey,
     language: document.documentElement.lang,
     theme: currentTheme(),
   });
