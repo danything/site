@@ -37,7 +37,10 @@ test("トップからブログの記事へ移り、戻る・進む", async ({ pa
   await page.locator(".neighbors a").first().click();
   await expect(page).not.toHaveURL(/dotnet-aot-sqlite/);
   await expect(page.locator(".ysg-editor")).toHaveCount(1);
-  expect(await comments?.evaluate((el) => el.isConnected)).toBe(false);
+  // htmx は URL を変えてから本文を入れ替えるので、入れ替わるまで待つ
+  await expect
+    .poll(() => comments?.evaluate((el) => el.isConnected))
+    .toBe(false);
   await page.goBack();
   await expect(page).toHaveURL(/\/blog\/dotnet-aot-sqlite\/$/);
   await expect(copy).toHaveCount(await code.count());
